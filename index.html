@@ -721,6 +721,16 @@ async function cloudInit(){try{if(CLOUD_OFF||!(window.claude&&typeof window.clau
 /* =================== Lưu dữ liệu trên máy: D:\QuanLyHoSo\data\hoso.json =================== */
 var FS={dir:null,ok:false,t:null,busy:false,again:false,pend:null};
 window.addEventListener('focus',()=>{if(typeof FS!=='undefined'&&FS.ok)fsExternal().then(()=>fsInbox())});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&typeof FS!=='undefined'&&FS.ok)fsExternal().then(()=>fsInbox())});setInterval(()=>{if(typeof FS!=='undefined'&&FS.ok&&!document.hidden)fsInbox()},20000);
+/* Tự cập nhật ngay: app mới (ổ D: hoặc GitHub) hoặc hoso.json đổi → nạp lại liền, không cần F5 */
+const APPW={name:decodeURIComponent(location.pathname.split('/').pop()||'Quan_Ly_Ho_So.html'),mod:null,busy:false};
+async function appVer(){if(location.protocol==='file:'){if(typeof FS==='undefined'||!FS.ok||!FS.dir)return null;try{return String((await (await FS.dir.getFileHandle(APPW.name)).getFile()).lastModified)}catch(e){return null}}
+  try{const r=await fetch(location.pathname+'?v='+Date.now(),{method:'HEAD',cache:'no-store'});return r.headers.get('etag')||r.headers.get('last-modified')||null}catch(e){return null}}
+async function appWatch(){if(APPW.busy||document.hidden)return;APPW.busy=true;
+  try{const m=await appVer();if(m&&APPW.mod==null)APPW.mod=m;
+    else if(m&&m!==APPW.mod){const ae=document.activeElement;const typing=ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable);
+      if(!typing){try{if(typeof FS!=='undefined'&&FS.ok)await fsSaveNow()}catch(e){}toast('Có bản app mới – đang tải lại…');setTimeout(()=>location.reload(),600);return}}
+    if(typeof FS!=='undefined'&&FS.ok){await fsExternal();await fsInbox()}}catch(e){console.error(e)}finally{APPW.busy=false}}
+setInterval(appWatch,5000);
 const FS_ON=!(window.claude&&typeof window.claude.use==='function')&&typeof window.showDirectoryPicker==='function';
 function idb(){return new Promise((res,rej)=>{const q=indexedDB.open('hsnt_fs',1);q.onupgradeneeded=()=>q.result.createObjectStore('h');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
 async function idbGet(k){const d=await idb();return new Promise(r=>{const q=d.transaction('h').objectStore('h').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}
@@ -1482,6 +1492,18 @@ const dDiff=(a,b)=>Math.round((new Date(ymd(a))-new Date(ymd(b)))/864e5);
 const shiftISO=(iso,n)=>iso?addDays(iso,n).slice(0,10)+String(iso).slice(10):iso;
 function pPerson(name,org,title,duty){name=String(name||'').trim();if(!name)return'';let p=S.people.find(x=>x.name===name&&x.org===org);if(!p){p={id:uid(),name,org,title,duty,sign:true};S.people.push(p)}return p.id}
 function pCodeOf(b){return (numCode(b.no,String((S.hms.find(h=>h.name===(task(b.taskId)||{}).hm)||{}).code||BLK))||'').split('/').filter(Boolean)[0]||''}
+function pSeqFor(m, tail) {/* tháo VK / sau khi đổ BT lấy cùng số bộ với biên bản đổ bê tông */const p = leadNo(m && m.no); if (p > 0 && !S.bbnt.concat(S.pourHold || []).some(b => noTail(b.no) === tail && leadNo(b.no) === p)) return p; return pNextNo(tail) }
+function seqFix1() {/* đánh lại số bộ cho hồ sơ con chưa in lệch số với biên bản đổ bê tông */if (S.seqFix1) return; S.seqFix1 = true; const all = S.bbnt.concat(S.pourHold || []); let n = 0;
+      all.forEach(b => { const m = all.find(x => x.id === (b.tvkFor || b.sbtFor)); if (!m || sg(b).st !== 'chua') return; const p = leadNo(m.no), q = leadNo(b.no); if (!(p > 0) || p === q) return; const tail = noTail(b.no);
+        if (all.some(x => x !== b && noTail(x.no) === tail && leadNo(x.no) === p)) return; b.no = reNo(b.no, p); b.pycNo = reNo(b.pycNo, p); b.seq = p; (b.cls || []).forEach(c => { c.no = reNo(c.no, p) }); if (b.lmNo) b.lmNo = reNo(b.lmNo, p); if (b.dbtNo) b.dbtNo = reNo(b.dbtNo, p);
+        (b.history = b.history || []).push({ t: nowISO(), who: 'Hệ thống', a: 'Đánh lại số bộ ' + q + ' → ' + p + ' theo biên bản đổ bê tông' }); n++ });
+      save(); return n }
+function swapFix1() {/* hai hồ sơ con bị tráo số bộ cho nhau: đổi lại, đưa về "chưa in" để in lại */if (S.swapFix1) return; S.swapFix1 = true; const all = S.bbnt.concat(S.pourHold || []); const par = b => all.find(x => x.id === (b.tvkFor || b.sbtFor)); let n = 0; const done = new Set();
+      all.forEach(b => { if (done.has(b.id)) return; const m = par(b); if (!m) return; const p = leadNo(m.no), q = leadNo(b.no); if (!(p > 0) || p === q) return; const tail = noTail(b.no);
+        const o = all.find(x => x !== b && !done.has(x.id) && noTail(x.no) === tail && leadNo(x.no) === p); if (!o) return; const om = par(o); if (!om || leadNo(om.no) !== q) return;
+        [[b, p, q], [o, q, p]].forEach(([r, to, fr]) => { r.no = reNo(r.no, to); r.pycNo = reNo(r.pycNo, to); r.seq = to; (r.cls || []).forEach(c => { c.no = reNo(c.no, to) }); if (r.lmNo) r.lmNo = reNo(r.lmNo, to); if (r.dbtNo) r.dbtNo = reNo(r.dbtNo, to);
+          if (sg(r).st === 'in') r.sign = { st: 'chua' }; (r.history = r.history || []).push({ t: nowISO(), who: 'Hệ thống', a: 'Đổi số bộ ' + fr + ' → ' + to + ' cho khớp biên bản đổ bê tông (cần in lại)' }); done.add(r.id); n++ }) });
+      save(); return n }
 function pNextNo(tail){let m=0;S.bbnt.concat(S.pourHold||[]).forEach(b=>{if(noTail(b.no)===tail)m=Math.max(m,leadNo(b.no))});return m+1}
 function pLink(P){/* trả về bbnt chính đã có cho lần đổ P */
   const L=S.pourLink||{};const k=pKey(P);if(L[k]){const b=S.bbnt.find(x=>x.id===L[k]);return b||null}
@@ -1541,7 +1563,7 @@ function pMakeSBT(m,why){/* tạo hồ sơ "Nghiệm thu sau khi đổ bê tông
   let taskId=T.taskId;if(!same){const mt=task(m.taskId)||{};const tt=task(T.taskId)||{};const nm='Biên bản kiểm tra bề mặt sau khi đổ bê tông '+String(mt.name||m.viTri).replace(/^.*?bê tông,?\s*/i,'');
     let nt=S.tasks.find(x=>x.name===nm&&x.hm===tt.hm)||S.tasks.find(x=>x.hm===tt.hm&&x.code&&x.code===(code+'/SBT'));if(!nt){nt=Object.assign({},tt,{id:uid(),name:nm,code:code+'/SBT',wbs:code+'/SBT'});S.tasks.push(nt)}taskId=nt.id}
   const target=addDays(ymd(m.start)+'T00:00',28).slice(0,10);const delta=dDiff(target,T.start);
-  const b=JSON.parse(JSON.stringify(T));const tail=noTail(fixNo(T.no));const n=pNextNo(tail);
+  const b=JSON.parse(JSON.stringify(T));const tail=noTail(fixNo(T.no));const n=pSeqFor(m,tail);
   Object.assign(b,{id:uid(),taskId,viTri:m.viTri,seq:n,no:reNo(fixNo(T.no),n),pycNo:reNo(fixNo(T.pycNo),n),lmNo:'',
     pycDate:shiftISO(T.pycDate,delta),start:shiftISO(T.start,delta),end:shiftISO(T.end,delta),clDate:shiftISO(T.clDate,delta),lmDate:shiftISO(T.lmDate,delta),created:nowISO(),
     mac:'',doSut:'',klLT:'',klTT:'',r7:'',r28:'',sign:{st:'chua'},archived:false,archiveLoc:'',imported:true,fromPour:m.fromPour||('sbt:'+m.id),sbtFor:m.id,
@@ -1563,7 +1585,7 @@ function pMakeTVK(m,why){if(!m||tvkOf(m))return null;const r=tvkTpl(m);if(!r)ret
   let taskId=T.taskId;if(swap){const tt=task(T.taskId)||{};const op=ph(T.viTri),np=ph(m.viTri);const nm=op&&tt.name&&tt.name.includes(op)?tt.name.replace(op,np):'Tháo ván khuôn '+np;
     let nt=S.tasks.find(x=>x.name===nm&&x.hm===tt.hm)||S.tasks.find(x=>x.hm===tt.hm&&x.code&&x.code===(String(tt.code||'').replace(tc,code)));if(!nt){nt=Object.assign({},tt,{id:uid(),name:nm,code:String(tt.code||'').replace(tc,code),wbs:String(tt.wbs||'').replace(tc,code)});S.tasks.push(nt)}taskId=nt.id}
   const target=addDays(ymd(m.start)+'T00:00',r.off).slice(0,10);const delta=dDiff(target,T.start);
-  const b=JSON.parse(JSON.stringify(T));const n=pNextNo(noTail(fixNo(T.no)));
+  const b=JSON.parse(JSON.stringify(T));const n=pSeqFor(m,noTail(fixNo(T.no)));
   Object.assign(b,{id:uid(),taskId,viTri:m.viTri,seq:n,no:reNo(fixNo(T.no),n),pycNo:reNo(fixNo(T.pycNo),n),lmNo:'',
     pycDate:shiftISO(T.pycDate,delta),start:shiftISO(T.start,delta),end:shiftISO(T.end,delta),clDate:shiftISO(T.clDate,delta),lmDate:shiftISO(T.lmDate,delta),created:nowISO(),
     mac:'',doSut:'',klLT:'',klTT:'',r7:'',r28:'',sign:{st:'chua'},archived:false,archiveLoc:'',imported:true,fromPour:m.fromPour||('tvk:'+m.id),tvkFor:m.id,
@@ -2422,7 +2444,7 @@ function taskFix(){/* hồ sơ trỏ tới công tác đã mất: gắn lại c�
     if(!t){const like=S.tasks.find(x=>x.congTac===b.title)||{};const ph=String(b.viTri||'').split(/\s+trục\s+/i)[0].trim();t=Object.assign({},like,{id:b.taskId,congTac:b.title,name:String(b.title||'').replace(/^Nghiệm thu công tác\s*/i,'').replace(/^./,c=>c.toUpperCase())+' '+ph,code,wbs:code});S.tasks.push(t)}
     else{const pl=S.plans.find(p=>p.id===b.planId)||b._plan;if(pl)pl.taskId=t.id;b.taskId=t.id}n++});
   if(n)save();return n}
-function postLoad(){S.bbnt.forEach(b=>{if(!b.sign){if(b.imported)sgDefaultImported(b);else b.sign={st:'chua'}}});try{sbtR28Fix()}catch(e){console.error(e)}try{applySync()}catch(e){console.error(e)}try{pUndoLegacy()}catch(e){console.error(e)}try{dst1Fix()}catch(e){console.error(e)}try{blankCompFix()}catch(e){console.error(e)}try{sbtDateFix()}catch(e){console.error(e)}try{sbtNoFix()}catch(e){console.error(e)}try{compOrder()}catch(e){console.error(e)}try{delDst1()}catch(e){console.error(e)}try{restoreGrp1()}catch(e){console.error(e)}try{pHoldFix()}catch(e){console.error(e)}try{pHoldFix2()}catch(e){console.error(e)}try{signRestore1()}catch(e){console.error(e)}try{dst1Hold()}catch(e){console.error(e)}try{taskFix()}catch(e){console.error(e)}try{holdTick()}catch(e){console.error(e)}try{holdV3()}catch(e){console.error(e)}try{gsFix1()}catch(e){console.error(e)}try{tvFix1()}catch(e){console.error(e)}try{dshb1Tvk()}catch(e){console.error(e)}}
+function postLoad(){S.bbnt.forEach(b=>{if(!b.sign){if(b.imported)sgDefaultImported(b);else b.sign={st:'chua'}}});try{sbtR28Fix()}catch(e){console.error(e)}try{applySync()}catch(e){console.error(e)}try{pUndoLegacy()}catch(e){console.error(e)}try{dst1Fix()}catch(e){console.error(e)}try{blankCompFix()}catch(e){console.error(e)}try{sbtDateFix()}catch(e){console.error(e)}try{sbtNoFix()}catch(e){console.error(e)}try{compOrder()}catch(e){console.error(e)}try{delDst1()}catch(e){console.error(e)}try{restoreGrp1()}catch(e){console.error(e)}try{pHoldFix()}catch(e){console.error(e)}try{pHoldFix2()}catch(e){console.error(e)}try{signRestore1()}catch(e){console.error(e)}try{dst1Hold()}catch(e){console.error(e)}try{taskFix()}catch(e){console.error(e)}try{seqFix1()}catch(e){console.error(e)}try{swapFix1()}catch(e){console.error(e)}try{holdTick()}catch(e){console.error(e)}try{holdV3()}catch(e){console.error(e)}try{gsFix1()}catch(e){console.error(e)}try{tvFix1()}catch(e){console.error(e)}try{dshb1Tvk()}catch(e){console.error(e)}}
 function dshb1Tvk(){/* dầm sàn hầm B1 có 2 lần đổ → 2 bộ tháo ván khuôn: 1/DSHB1/TVK (lần 1, 26/08), 2/DSHB1/TVK (lần 2, 27/10) */
   if(S.dshb1Tvk)return;const m1=S.bbnt.find(b=>/^1\/NOQ\/CEN\/KC\/4\.5\/DSHB1\/BBNT$/.test(b.no)),m2=S.bbnt.find(b=>/^2\/NOQ\/CEN\/KC\/4\.5\/DSHB1\/BBNT$/.test(b.no));if(!m1||!m2)return;S.dshb1Tvk=true;
   const all=S.bbnt.concat(S.pourHold||[]);const t2=all.find(b=>isTVK(b)&&b.tvkFor===m2.id);if(!t2||all.some(b=>isTVK(b)&&b.tvkFor===m1.id))return;
