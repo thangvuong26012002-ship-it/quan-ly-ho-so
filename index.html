@@ -1218,20 +1218,21 @@ const BQ_TD='border:1px solid #000;padding:2px 5px;vertical-align:middle';
 function bqProj(T,bold){const P=S.project;const r=(l,v)=>`<tr><td style="width:22%;padding:2px 0;font-weight:bold">${l}</td><td style="padding:2px 0;${bold?'font-weight:bold':''}">: ${esc(v)}</td></tr>`;
   return `<table style="width:100%;border-collapse:collapse;margin:6px 0">${r('Dự án',P.name)}${r('Hạng mục',P.hangMuc)}${r('Địa điểm',T.location||P.location)}</table>`}
 function bqTime(b,k){const t=hmB(b,k),d=parts(b[k]||b.start);return `${t} ngày ${d?d.d:'…'} tháng ${d?d.m:'…'} năm ${d?d.y:'20…'}`}
-function docPYCB(b,T){const P=S.project;const nt=sigP(b,'NTP'),gt=sigP(b,'NTC'),cdt=sigP(b,'TVGS');const nm=p=>p?esc(p.name):'';
-  return `<div style="line-height:1.3">${quocHieu()}<p style="text-align:right;font-style:italic;margin-top:6px">${dateLine(b.pycDate)}</p>
+function docPYCB(b,T){/* phiếu yêu cầu nghiệm thu – mẫu BQLDA (theo file 8.1) */const P=S.project;const nt=sigP(b,'NTP'),gt=sigP(b,'NTC'),cdt=sigP(b,'TVGS');const nm=p=>p?esc(p.name):'';
+  const C=`${BQ_TD};text-align:center`;
+  return `<div style="line-height:1.35">${quocHieu()}<p style="text-align:right;margin-top:6px">${dateLine(b.pycDate)}</p>
   ${bqProj(T,true)}
-  <p style="font-weight:bold;margin:8px 0 2px">Số: ${esc(b.pycNo)||'…........................'}</p>
-  <p style="text-align:center;font-weight:bold;font-size:14pt;margin:8px 0">${esc(T.title||'PHIẾU YÊU CẦU NGHIỆM THU')}</p>
-  <p style="margin:6px 0 2px"><b><i>Kính gửi:</i></b></p><p style="margin:0 0 8px 24px;font-weight:bold">- ${esc(T.cdt||P.qlda)}</p>
-  <table style="width:100%;border-collapse:collapse;text-align:center;font-size:11pt">
-   <tr><td style="${BQ_TD};width:6%;font-weight:bold">STT</td><td style="${BQ_TD};width:30%;font-weight:bold">Nội dung yêu cầu nghiệm thu</td><td style="${BQ_TD};width:14%;font-weight:bold">Thời gian đề nghị nghiệm thu</td>
-    <td style="${BQ_TD};font-weight:bold">Đề nghị bởi nhà thầu ${esc(T.ntName||P.subC)}</td><td style="${BQ_TD};font-weight:bold">Đề nghị bởi bên giao thầu ${esc(T.gtName||P.mainC)}</td><td style="${BQ_TD};font-weight:bold">Chấp nhận bởi bên ${esc(T.cdtShort||'BQLDA')}</td></tr>
-   <tr style="height:70pt"><td style="${BQ_TD}">1</td><td style="${BQ_TD};text-align:left">${esc(b.title)} ${esc(b.viTri)}</td><td style="${BQ_TD}">${hmB(b,'start')}<br><br>Ngày ${esc(dmyS(b.start))}</td>
-    <td style="${BQ_TD};vertical-align:bottom">${nm(nt)}</td><td style="${BQ_TD};vertical-align:bottom">${nm(gt)}</td><td style="${BQ_TD};vertical-align:bottom">${nm(cdt)}</td></tr></table>
-  <p style="margin-top:14px">- <b>Phần cam kết của nhà thầu:</b></p>
-  <p style="text-align:justify;margin-left:14px">Chúng tôi đã kiểm tra và cam kết các công việc được yêu cầu nghiệm thu nói trên đảm bảo đúng yêu cầu thiết kế và đúng chỉ dẫn kỹ thuật kèm theo hợp đồng.</p>
-  <p style="margin-left:14px;margin-top:10px">Ký xác nhận của nhà thầu:………………………………</p></div>`}
+  <table style="width:100%;border-collapse:collapse;margin-top:16px">
+   <tr><td colspan="6" style="${C};padding:4px">Số: <b>${esc(b.pycNo)||'…........................'}</b><div style="font-weight:bold;font-size:14pt;margin:6px 0 2px">${esc(T.title||'PHIẾU YÊU CẦU NGHIỆM THU')}</div></td></tr>
+   <tr><td colspan="6" style="${BQ_TD};padding:4px"><b><u>Kính gửi:</u></b><div style="font-weight:bold;margin:6px 0 2px 28px">- ${esc(T.cdt||P.qlda)}</div></td></tr>
+   <tr><td style="${C};width:6%;font-weight:bold">STT</td><td style="${C};width:20%;font-weight:bold">Nội dung yêu cầu nghiệm thu</td><td style="${C};width:17%;font-weight:bold">Thời gian đề nghị nghiệm thu</td>
+    <td style="${C};width:19%;font-weight:bold">Đề nghị bởi nhà thầu ${esc(T.ntName||P.subC)}</td><td style="${C};width:19%;font-weight:bold">Đề nghị bởi bên giao thầu ${esc(T.gtName||P.mainC)}</td><td style="${C};font-weight:bold">Chấp nhận bởi bên ${esc(T.cdtShort||'BQLDA')}</td></tr>
+   <tr style="height:200pt"><td style="${C};font-weight:bold">1</td><td style="${C}">${esc(b.title)} ${esc(b.viTri)}</td><td style="${C}">${hmB(b,'start')}<div style="margin-top:6px">Ngày ${esc(dmyS(b.start))}</div></td>
+    <td style="${C};vertical-align:bottom;font-weight:bold;padding-bottom:10px">${nm(nt)}</td><td style="${C};vertical-align:bottom;font-weight:bold;padding-bottom:10px">${nm(gt)}</td><td style="${C};vertical-align:bottom;font-weight:bold;padding-bottom:10px">${nm(cdt)}</td></tr></table>
+  <table style="width:100%;border-collapse:collapse;margin-top:22px"><tr><td style="${BQ_TD};padding:4px 6px">
+   <div style="font-weight:bold">• Phần cam kết của nhà thầu:</div>
+   <p style="text-align:justify;margin-top:14px">Chúng tôi đã kiểm tra và cam kết các công việc được yêu cầu nghiệm thu nói trên đảm bảo đúng yêu cầu thiết kế và đúng chỉ dẫn kỹ thuật kèm theo hợp đồng.</p>
+   <p style="font-weight:bold;margin:22px 0 6px">Ký xác nhận của nhà thầu:………………………………</p></td></tr></table></div>`}
 function docNTCVB(b,T){const P=S.project;const cdt=sigP(b,'TVGS'),gt=sigP(b,'NTC'),nt=sigP(b,'NTP'),cht=sigP(b,'CHT');
   const pr=p=>`<tr><td style="width:55%;padding:1px 0 1px 18px">+ Ông: ${p?esc(p.name):'……………………'}</td><td>Chức vụ: ${p?esc(p.title):'……………'}</td></tr>`;
   const std=String(T.std||'').split('\n').map(x=>x.trim()).filter(Boolean);
