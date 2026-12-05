@@ -980,19 +980,18 @@ function docCLB(b,ci){/* biên bản kiểm tra BQLDA: 1 biên bản gồm cốt
     (g.items||[]).forEach((it,ii)=>{R.push([4+13*Math.max(est(it[0],40),est(it[1],12)),`<tr><td style="${BQ_TD};text-align:center">${T0.itemNo?ii+1:''}</td><td style="${BQ_TD}">${esc(it[0])}</td><td style="${BQ_TD};text-align:center">${esc(it[1]||'')}</td><td style="${BQ_TD};text-align:center">${esc(it[2]||'')}</td><td style="${BQ_TD}"></td><td style="${BQ_TD};text-align:center;font-size:12pt">${box(!blank)}</td><td style="${BQ_TD};text-align:center;font-size:12pt">${box(false)}</td><td style="${BQ_TD}"></td></tr>`])})});
   const tc=s=>`<td style="${BQ_TD}">${s}</td>`;
   const HEAD=`<div style="line-height:1.2;font-size:11pt">
-  <table style="width:100%;border-collapse:collapse"><tr><td style="${BQ_TD};font-weight:bold;font-size:12pt;text-align:center;width:62%">${esc(title)}</td><td style="${BQ_TD};font-weight:bold" colspan="3">BIÊN BẢN SỐ: ${esc(no)}</td></tr>
-   <tr><td style="${BQ_TD}">Dự án: ${esc(P.name)}</td><td style="${BQ_TD};width:12%">Bắt đầu:</td><td style="${BQ_TD};width:10%">${blank?'':hmB(b,'start')}</td><td style="${BQ_TD}">Ngày ${blank?'':esc(dmyS(b.start))}</td></tr>
-   <tr><td style="${BQ_TD}">Hạng mục: ${esc(P.hangMuc)}</td><td style="${BQ_TD}">Kết thúc:</td><td style="${BQ_TD}">${blank?'':hmB(b,b.end?'end':'start')}</td><td style="${BQ_TD}">Ngày ${blank?'':esc(dmyS(b.end||b.start))}</td></tr>
-   <tr><td style="${BQ_TD}" colspan="4">Địa điểm: ${esc(T0.location||P.location)}</td></tr></table>
-  <table style="width:100%;border-collapse:collapse;margin-top:4px"><tr><td style="${BQ_TD};width:30%;font-weight:bold">Vị trí kiểm tra</td><td style="${BQ_TD};font-weight:bold">Vị trí nghiệm thu</td></tr>
-   <tr><td style="${BQ_TD}">Bản vẽ đính kèm</td><td style="${BQ_TD}">${esc(b.viTri)}</td></tr>
+  <table style="width:100%;border-collapse:collapse"><tr><td style="${BQ_TD};font-weight:bold;font-size:15pt;text-align:center;width:66%;padding:6px">${esc(title)}</td><td style="${BQ_TD};vertical-align:top;padding:4px 6px"><div style="font-weight:bold;font-size:10pt">BIÊN BẢN SỐ:</div><div style="font-weight:bold;font-size:11.5pt">${esc(no)}</div></td></tr>
+   <tr><td style="${BQ_TD};font-weight:bold;font-size:12.5pt;line-height:1.3;padding:4px 6px">Dự án: ${esc(P.name)}<br>Hạng mục: ${esc(P.hangMuc)}<br>Địa điểm: ${esc(T0.location||P.location)}</td>
+    <td style="${BQ_TD};padding:4px 6px"><table style="width:100%;border-collapse:collapse;font-weight:bold;font-size:10.5pt"><tr><td style="border:0;padding:6px 0">Bắt đầu:</td><td style="border:0">${blank?'':hmB(b,'start')}</td><td style="border:0;text-align:right">Ngày ${blank?'':esc(dmyS(b.start))}</td></tr>
+     <tr><td style="border:0;padding:6px 0">Kết thúc:</td><td style="border:0">${blank?'':hmB(b,b.end?'end':'start')}</td><td style="border:0;text-align:right">Ngày ${blank?'':esc(dmyS(b.end||b.start))}</td></tr></table></td></tr></table>
+  <table style="width:100%;border-collapse:collapse"><tr><td style="${BQ_TD};width:36%;font-weight:bold;text-align:center">Vị trí kiểm tra</td><td style="${BQ_TD};font-weight:bold;text-align:center">Vị trí nghiệm thu</td></tr>
+   <tr><td style="${BQ_TD};text-align:center">Bản vẽ đính kèm</td><td style="${BQ_TD}">${esc(b.viTri)}</td></tr>
    <tr><td style="${BQ_TD};font-weight:bold">Tài liệu tham chiếu:</td><td style="${BQ_TD}"></td></tr>
    <tr><td style="${BQ_TD}">- Bản vẽ thi công số:</td><td style="${BQ_TD}"></td></tr>
    <tr><td style="${BQ_TD}">- Tiêu chuẩn thi công, nghiệm thu áp dụng:</td><td style="${BQ_TD}">${esc(T0.std||'TCVN 4453-1995: Kết cấu bê tông cốt thép toàn khối. Quy phạm thi công và nghiệm thu')}</td></tr>
    <tr><td style="${BQ_TD}">- Chỉ dẫn hợp đồng xây lắp:</td><td style="${BQ_TD}">${esc(T0.contract||P.contract)}</td></tr>
-   <tr><td style="${BQ_TD}">- Chỉ thị công trường (nếu có):</td><td style="${BQ_TD}">………………………………</td></tr></table>
-`;
-  const TH=`<table style="width:100%;border-collapse:collapse;margin-top:4px">
+   <tr><td style="${BQ_TD}">- Chỉ thị công trường (nếu có):</td><td style="${BQ_TD}">………………………………</td></tr></table>`;
+  const TH=`<table style="width:100%;border-collapse:collapse;margin-top:-1px">
    <tr><td rowspan="2" style="${BQ_TD};width:5%;text-align:center;font-weight:bold">STT</td><td rowspan="2" style="${BQ_TD};text-align:center;font-weight:bold">Nội dung kiểm tra</td><td rowspan="2" style="${BQ_TD};width:13%;text-align:center;font-weight:bold">Phương pháp kiểm tra</td><td rowspan="2" style="${BQ_TD};width:9%;text-align:center;font-weight:bold">Sai số cho phép</td><td rowspan="2" style="${BQ_TD};width:9%;text-align:center;font-weight:bold">Thời gian nghiệm thu</td><td colspan="2" style="${BQ_TD};text-align:center;font-weight:bold">Đánh giá</td><td rowspan="2" style="${BQ_TD};width:8%;text-align:center;font-weight:bold">Ghi chú</td></tr>
    <tr><td style="${BQ_TD};width:6%;text-align:center;font-weight:bold">Đạt</td><td style="${BQ_TD};width:7%;text-align:center;font-weight:bold">Không đạt</td></tr>`;
   const END=`<table style="width:100%;border-collapse:collapse;margin-top:6px"><tr><td colspan="4" style="${BQ_TD};font-weight:bold">Kết luận:</td></tr>
