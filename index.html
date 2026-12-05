@@ -1212,7 +1212,102 @@ function clConcl(v,rh){const TR=rh?`<tr style="height:${rh}pt">`:'<tr>';return `
   ${TR}<td style="${BX};width:6%;text-align:center;font-size:12pt">${box(v==='yes')}</td><td style="${BX}">Chấp thuận nghiệm thu, đồng ý cho triển khai các công việc xây dựng tiếp theo.</td></tr>
   ${TR}<td style="${BX};text-align:center;font-size:12pt">${box(v==='no')}</td><td style="${BX}">Không chấp thuận nghiệm thu</td></tr></table>`}
 const SIGN3=['TVGS','NTC','NTP'];
-function docPYC(b){const P=S.project;const T=tplOf('PYCNT')||{};const nP=sigP(b,'NTP'),nC=sigP(b,'NTC'),tv=sigP(b,'TVGS');
+const BQLDA_TPL=[{"id": "PYCNT__B", "set": "B", "kind": "pyc", "layout": "bqlda", "name": "Phiếu yêu cầu nghiệm thu (BQLDA)", "title": "PHIẾU YÊU CẦU NGHIỆM THU", "use": true}, {"id": "NTCV__B", "set": "B", "kind": "ntcv", "layout": "bqlda", "name": "Biên bản nghiệm thu công việc (BQLDA)", "title": "NGHIỆM THU CÔNG VIỆC XÂY DỰNG", "std": "TCVN 4453 - 1995: Kết cấu bê tông cốt thép toàn khối. Quy phạm thi công và nghiệm thu\nTCVN 9398 - 2012: Công tác trắc địa trong công trình xây dựng – Yêu cầu chung", "itp": "ngày 8 tháng 3 năm 2026", "use": true}, {"id": "CL_THEP__B", "set": "B", "kind": "cl", "code": "CT", "name": "Biên bản kiểm tra cốt thép (BQLDA)", "layout": "bqlda", "tn": "CỐT THÉP", "ord": 1, "sec": "Công tác cốt thép", "numStyle": "num", "groups": [{"n": "1", "g": "Công tác chuẩn bị", "items": [["Chứng chỉ xuất xưởng vật liệu thép", "Hồ sơ", ""], ["Kết quả thí nghiệm cơ lý thép : kéo, uốn, giới hạn chảy,…", "Hồ sơ", ""]]}, {"n": "II", "g": "Công tác thi công chính", "items": []}, {"n": "1", "g": "Kiểm tra gia công thép", "items": [["Đường kính, chiều dài, loại thép, số lượng", "Quan sát", ""], ["Vệ sinh: bề mặt sạch, không gỉ, không vẩy sắt …", "Quan sát", ""], ["Đảm bảo các thanh thép đã được dũi thẳng", "Quan sát", ""], ["Sai lệch chiều dài của CT chịu lực", "BV", "≤20mm"], ["Vị trí và chiều dài nối chồng/nối buộc/hàn", "BV", ""], ["Bán kính móc uốn, sai lệch về vị trí điểm uốn", "Quan sát, thước thép", "≤20mm"], ["Chiều dài neo theo quy định", "BV", ""]]}, {"n": "2", "g": "Kiểm tra lắp đặt thép chịu lực/chủ", "items": [["Vị trí lắp đặt đúng quy định không", "Quan sát", ""], ["Khoảng cách cốt thép", "BV", ""], ["Biện pháp nối (hàn, buộc, coupler…)", "Quan sát", ""], ["Vị trí và chiều dài đoạn nối", "Quan sát, yêu cầu", ""], ["Mật độ mối nối trên một mặt cắt", "Quan sát", ""], ["Vị trí cốt thép có gây khó khăn cho việc đổ bê tông hay không", "BV", ""], ["Cốt thép lắp đặt đủ số lượng", "BV", ""], ["Chiều dày lớp bêtông bảo vệ", "BV", ""], ["Cốt thép chờ, cốt thép gia cường", "BV", ""], ["Cục kê/chân chó/kẽm buộc", "Quan sát", ""], ["Tình trạng vững chắc của khung thép", "BV", ""]]}, {"n": "3", "g": "Kiểm tra lắp đặt thép đai", "items": [["Khoảng cách đai", "Quan sát, thước thép", ""], ["Tình trạng liên kết với cốt chủ", "Quan sát", ""], ["Cốt thép lắp đặt đủ số lượng", "Quan sát", ""], ["Biện pháp nối (hàn, buộc, coupler…)", "Quan sát", ""], ["Vị trí và chiều dài đoạn nối", "Quan sát", ""], ["Mật độ mối nối trên một mặt cắt", "Quan sát", ""]]}], "extra": [], "use": true}, {"id": "CL_BANGCN__B", "set": "B", "kind": "cl", "code": "BCN", "name": "Biên bản kiểm tra lắp đặt waterbar (BQLDA)", "layout": "bqlda", "tn": "", "ord": 2, "sec": "Thi công lắp đặt Waterbar", "numStyle": "num", "groups": [{"n": "", "g": "", "items": [["Xác định lắp đặt waterbar", "Quan sát", ""], ["Tiến hành lắp đặt waterbar", "Quan sát", ""]]}], "extra": [], "use": true}, {"id": "CL_VANKHUON__B", "set": "B", "kind": "cl", "code": "VK", "name": "Biên bản kiểm tra ván khuôn (BQLDA)", "layout": "bqlda", "tn": "VÁN KHUÔN", "ord": 3, "sec": "Công tác copha", "numStyle": "num", "groups": [{"n": "I", "g": "Công tác chuẩn bị", "items": [["Vật liệu làm ván khuôn, cây chống, giàn giáo", "Quan sát", ""], ["Biện pháp thi công ván khuôn, cây chống, giàn giáo của NT", "BPTC", ""], ["Định vị, kích thước", "Thước thép", ""]]}, {"n": "II", "g": "Công tác thi công chính", "items": [["Kiểm tra công tác chống dính bề mặt coffa", "Quan sát", ""], ["Công tác thi công của NT có đúng với BPTC đã trình", "Quan sát", ""], ["Kích thước lọt lòng các chiều và tim trục có đúng theo khối bêtông theo bản vẽ thiết kế", "Thước thép", ""], ["Sự ổn định, vững chắc của hệ thống của hệ văng-chống-giằng", "Quan sát", ""], ["Sự ổn định và vững chắc của sàn thao tác", "Quan sát", ""], ["Độ phẳng, thẳng, kín khít mí nối", "Quan sát", "≤ 3mm"], ["Dọi, cao độ, độ thẳng, hình dáng", "Quả dọi, laser", "≤ 5mm"], ["Cao độ đổ BT: Cữ (cho tường), đánh dấu cao độ (cho nền – sàn)", "Thước thép", ""], ["Chuẩn bị bề mặt cho mạch ngừng thi công", "Quan sát", ""]]}], "extra": [], "use": true}, {"id": "CL_BETONG__B", "set": "B", "kind": "cl", "code": "BT", "name": "Biên bản kiểm tra đổ bê tông (BQLDA)", "layout": "bqlda", "tn": "ĐỔ BÊ TÔNG", "ord": 4, "sec": "Công tác bê tông", "numStyle": "num", "groups": [{"n": "I", "g": "Công tác trước khi đổ bê tông", "items": [["Hệ thống ngầm trong BT", "BV", ""], ["Vệ sinh", "Quan sát", ""], ["Chất kết dính", "Quan sát", ""], ["Cao độ chuẩn bị đổ bê tông", "Máy thủy bình", ""], ["Cấp phối bê tông cho hạng mục, công trình", "Thành phần cấp phối được duyệt", ""], ["Các thiết bị cần thiết: Đèn, bạt che mưa, ống đổ bê tông dưới nước, khuôn đúc mẫu, máy đầm bê tông, máy phát điện dự phòng…v.v", "Quan sát", ""], ["Mặt bằng đứng xe bơm, lấy mẫu bê tông và lối đổ bê tông", "Quan sát", ""], ["Biên bản, check list nghiệm thu an toàn", "Quan sát", ""]]}, {"n": "II", "g": "Công tác đổ bê tông", "items": [["Biện pháp đổ bê tông được duyệt", "BV", ""], ["Xuất trình phiếu giao nhận mỗi xe bê tông", "Bằng mắt", ""], ["Kiểm tra độ sụt và lấy mẫu bê tông", "Côn và thước thép", "± 2cm"], ["Vị trí và cấu tạo mạch ngừng khi bê tông bi gián đoạn", "Quan sát", ""], ["Những vị trí không đầm dùi được phải tiến hành đầm thủ công", "Quan sát", ""], ["Công tác xử lý mạch ngừng", "Quan sát", ""], ["Hoàn thiện bề mặt", "Quan sát", ""]]}], "extra": ["lm"], "use": true}];
+/* =================== Bộ mẫu BQLDA (Mẫu 2): YCNT, BBNT, biên bản kiểm tra gộp CT+BCN+VK+BT =================== */
+const BQ_TD='border:1px solid #000;padding:2px 5px;vertical-align:middle';
+function bqProj(T,bold){const P=S.project;const r=(l,v)=>`<tr><td style="width:22%;padding:2px 0;font-weight:bold">${l}</td><td style="padding:2px 0;${bold?'font-weight:bold':''}">: ${esc(v)}</td></tr>`;
+  return `<table style="width:100%;border-collapse:collapse;margin:6px 0">${r('Dự án',P.name)}${r('Hạng mục',P.hangMuc)}${r('Địa điểm',T.location||P.location)}</table>`}
+function bqTime(b,k){const t=hmB(b,k),d=parts(b[k]||b.start);return `${t} ngày ${d?d.d:'…'} tháng ${d?d.m:'…'} năm ${d?d.y:'20…'}`}
+function docPYCB(b,T){const P=S.project;const nt=sigP(b,'NTP'),gt=sigP(b,'NTC'),cdt=sigP(b,'TVGS');const nm=p=>p?esc(p.name):'';
+  return `<div style="line-height:1.3">${quocHieu()}<p style="text-align:right;font-style:italic;margin-top:6px">${dateLine(b.pycDate)}</p>
+  ${bqProj(T,true)}
+  <p style="font-weight:bold;margin:8px 0 2px">Số: ${esc(b.pycNo)||'…........................'}</p>
+  <p style="text-align:center;font-weight:bold;font-size:14pt;margin:8px 0">${esc(T.title||'PHIẾU YÊU CẦU NGHIỆM THU')}</p>
+  <p style="margin:6px 0 2px"><b><i>Kính gửi:</i></b></p><p style="margin:0 0 8px 24px;font-weight:bold">- ${esc(T.cdt||P.qlda)}</p>
+  <table style="width:100%;border-collapse:collapse;text-align:center;font-size:11pt">
+   <tr><td style="${BQ_TD};width:6%;font-weight:bold">STT</td><td style="${BQ_TD};width:30%;font-weight:bold">Nội dung yêu cầu nghiệm thu</td><td style="${BQ_TD};width:14%;font-weight:bold">Thời gian đề nghị nghiệm thu</td>
+    <td style="${BQ_TD};font-weight:bold">Đề nghị bởi nhà thầu ${esc(T.ntName||P.subC)}</td><td style="${BQ_TD};font-weight:bold">Đề nghị bởi bên giao thầu ${esc(T.gtName||P.mainC)}</td><td style="${BQ_TD};font-weight:bold">Chấp nhận bởi bên ${esc(T.cdtShort||'BQLDA')}</td></tr>
+   <tr style="height:70pt"><td style="${BQ_TD}">1</td><td style="${BQ_TD};text-align:left">${esc(b.title)} ${esc(b.viTri)}</td><td style="${BQ_TD}">${hmB(b,'start')}<br><br>Ngày ${esc(dmyS(b.start))}</td>
+    <td style="${BQ_TD};vertical-align:bottom">${nm(nt)}</td><td style="${BQ_TD};vertical-align:bottom">${nm(gt)}</td><td style="${BQ_TD};vertical-align:bottom">${nm(cdt)}</td></tr></table>
+  <p style="margin-top:14px">- <b>Phần cam kết của nhà thầu:</b></p>
+  <p style="text-align:justify;margin-left:14px">Chúng tôi đã kiểm tra và cam kết các công việc được yêu cầu nghiệm thu nói trên đảm bảo đúng yêu cầu thiết kế và đúng chỉ dẫn kỹ thuật kèm theo hợp đồng.</p>
+  <p style="margin-left:14px;margin-top:10px">Ký xác nhận của nhà thầu:………………………………</p></div>`}
+function docNTCVB(b,T){const P=S.project;const cdt=sigP(b,'TVGS'),gt=sigP(b,'NTC'),nt=sigP(b,'NTP'),cht=sigP(b,'CHT');
+  const pr=p=>`<tr><td style="width:55%;padding:1px 0 1px 18px">+ Ông: ${p?esc(p.name):'……………………'}</td><td>Chức vụ: ${p?esc(p.title):'……………'}</td></tr>`;
+  const std=String(T.std||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  return `<div style="line-height:1.25">${quocHieu()}<p style="text-align:right;font-style:italic;margin-top:6px">${dateLine(b.start)}</p>
+  <p style="text-align:center;font-weight:bold;margin:8px 0 0">BIÊN BẢN SỐ: ${esc(b.no)||'…........................'}</p><p style="text-align:center;font-weight:bold;font-size:14pt;margin:2px 0 4px">${esc(T.title||'NGHIỆM THU CÔNG VIỆC XÂY DỰNG')}</p>
+  ${bqProj(T,true)}
+  <p><b>1. Đối tượng nghiệm thu:</b></p><p style="margin-left:18px">${esc(b.title)} ${esc(b.viTri)}</p>
+  <p><b>2. Thành phần trực tiếp tham gia nghiệm thu:</b></p>
+  <p style="margin-left:8px"><b>2.1. Đại diện chủ đầu tư: ${esc(T.cdt||P.qlda)}</b></p><table style="width:100%;border-collapse:collapse">${pr(null)}${pr(cdt)}</table>
+  <p style="margin-left:8px"><b>2.2. Đại diện Bên giao thầu: ${esc(T.gtName||P.mainC)}</b></p><table style="width:100%;border-collapse:collapse">${pr(null)}${pr(gt)}</table>
+  <p style="margin-left:8px"><b>2.3. Đại diện Bên nhận thầu: ${esc(T.ntName||P.subC)}</b></p><table style="width:100%;border-collapse:collapse">${pr(cht)}${pr(nt)}</table>
+  <p><b>3. Thời gian nghiệm thu:</b></p><p style="margin-left:18px">- Bắt đầu: ${bqTime(b,'start')}</p><p style="margin-left:18px">- Kết thúc: ${bqTime(b,b.end?'end':'start')}</p><p style="margin-left:18px">- Tại: ${esc(b.place||'Công trường thi công')}</p>
+  <p><b>4. Đánh giá công việc xây dựng đã thực hiện:</b></p>
+  <p style="margin-left:8px"><b>a. Về tài liệu làm căn cứ nghiệm thu:</b></p>
+  <div style="margin-left:18px;text-align:justify">
+  <p>- Hợp đồng &amp; các phụ lục hợp đồng số: ${esc(T.contract||P.contract)}</p></div></div><!--PAGE--><div style="line-height:1.25"><div style="margin-left:18px;text-align:justify">
+  <p>- Hồ sơ thiết kế bản vẽ thi công được chủ đầu tư phê duyệt và những thay đổi thiết kế đã được chấp thuận: Nghị định 06/2021/NĐ-CP Quy định chi tiết một số nội dung về quản lý chất lượng, thi công xây dựng và bảo trì công trình xây dựng;</p>
+  <p>- Kế hoạch kiểm tra – thí nghiệm (ITP) đã được phê duyệt ${esc(T.itp||'ngày …. tháng …. năm 20…')};</p>
+  <p>- Danh mục kiểm tra (check list) số: đính kèm</p>
+  <p>- Các tài liệu thí nghiệm, quan trắc, kết quả thí nghiệm mẫu kiểm nghiệm của đối tượng nghiệm thu (nếu thiết kế hoặc tiêu chuẩn, qui phạm có liên quan yêu cầu);</p>
+  <p>- Bản vẽ hoàn công.</p>
+  <p>- Phiếu yêu cầu nghiệm thu của nhà thầu thi công xây dựng số: ${esc(b.pycNo)}</p>
+  <p>- Tiêu chuẩn, quy phạm xây dựng được áp dụng:</p>${std.map(x=>`<p style="margin-left:10px">+ ${esc(x)}</p>`).join('')}<p style="margin-left:10px">+ Các tiêu chuẩn và văn bản pháp luật khác có liên quan</p>
+  <p>- Nhật ký thi công:</p><p>- Nhật ký giám sát của Chủ đầu tư và các văn bản liên quan (nếu có).</p></div>
+  <p style="margin-left:8px"><b>b. Về chất lượng công việc xây dựng:</b></p><p style="margin-left:18px">- Đạt chất lượng theo các tiêu chuẩn nghiệm thu.</p>
+  <p style="margin-left:8px"><b>c. Các ý kiến khác (nếu có):</b> ${esc(b.note||'')}</p>
+  <p><b>5. Kết luận:</b></p>
+  <p style="margin-left:18px">${box(b.conclusion==='yes'||!b.conclusion)} Chấp nhận nghiệm thu.</p><p style="margin-left:18px">${box(b.conclusion==='no')} Không chấp nhận nghiệm thu.</p>
+  <p style="margin-left:18px">- Lý do không chấp nhận nghiệm thu:………………………………………………………………..</p>
+  <p style="margin-left:18px">- Các sai sót còn tồn tại và các khiếm khuyết cần sửa chữa:…………………………………………</p>
+  <p style="margin-left:18px">- Thời gian khắc phục các sai sót và các khiếm khuyết:……………………………………………..</p>
+  <p><b>6. Các thành phần trực tiếp tham gia nghiệm thu:</b></p>
+  ${bqSign(b)}</div>`}
+function bqSign(b){const cdt=sigP(b,'TVGS'),gt=sigP(b,'NTC'),nt=sigP(b,'NTP');
+  return `<table style="width:100%;border-collapse:collapse;text-align:center;margin-top:8px"><tr><td style="width:33%;font-weight:bold">Đại diện chủ đầu tư</td><td style="width:34%;font-weight:bold">Đại diện Bên giao thầu</td><td style="font-weight:bold">Đại diện Bên nhận thầu</td></tr>
+   <tr style="height:70pt"><td></td><td></td><td></td></tr><tr><td style="font-weight:bold">${cdt?esc(cdt.name):''}</td><td style="font-weight:bold">${gt?esc(gt.name):''}</td><td style="font-weight:bold">${nt?esc(nt.name):''}</td></tr></table>`}
+function docCLB(b,ci){/* gộp các checklist BQLDA của bộ hồ sơ thành 1 biên bản kiểm tra */
+  const sel=typeof UI!=='undefined'?UI._clT:null;
+  const L=(b.cls||[]).map((c,i)=>({c,i,t:tplOf(c.tpl)})).filter(x=>x.t&&x.t.layout==='bqlda'&&(!sel||sel.includes(x.c.tpl))).sort((a,c)=>(a.t.ord||9)-(c.t.ord||9));
+  if(!L.length)return'';if(typeof UI!=='undefined'&&UI._clMerge&&Math.min(...L.map(x=>x.i))!==ci)return'';
+  const P=S.project;const T0=L[0].t;const blank=b.id==='_blank';
+  const nm=L.map(x=>x.t.tn).filter(Boolean);const title='BIÊN BẢN KIỂM TRA CÔNG TÁC '+(nm.length>1?nm.slice(0,-1).join(', ')+' VÀ '+nm[nm.length-1]:nm.join(''));
+  const no=(L[0].c.no)||'';const LT='ABCDEFGHIJ';const R=[];const est=(t,w)=>Math.max(1,Math.ceil(String(t||'').length/w));
+  L.forEach((x,si)=>{R.push([16,`<tr><td style="${BQ_TD};text-align:center;font-weight:bold">${LT[si]}</td><td style="${BQ_TD};font-weight:bold" colspan="7">${esc(x.t.sec||x.t.name)}</td></tr>`]);
+    (x.t.groups||[]).forEach(g=>{if(g.g)R.push([16,`<tr><td style="${BQ_TD};text-align:center;font-weight:bold">${esc(g.n||'')}</td><td style="${BQ_TD};font-weight:bold" colspan="7">${esc(g.g)}</td></tr>`]);
+      (g.items||[]).forEach(it=>{R.push([4+13*Math.max(est(it[0],40),est(it[1],12)),`<tr><td style="${BQ_TD}"></td><td style="${BQ_TD}">${esc(it[0])}</td><td style="${BQ_TD};text-align:center">${esc(it[1]||'')}</td><td style="${BQ_TD};text-align:center">${esc(it[2]||'')}</td><td style="${BQ_TD}"></td><td style="${BQ_TD};text-align:center;font-size:12pt">${box(!blank)}</td><td style="${BQ_TD};text-align:center;font-size:12pt">${box(false)}</td><td style="${BQ_TD}"></td></tr>`])})})});
+  const tc=s=>`<td style="${BQ_TD}">${s}</td>`;
+  const HEAD=`<div style="line-height:1.2;font-size:11pt">
+  <table style="width:100%;border-collapse:collapse"><tr><td style="${BQ_TD};font-weight:bold;font-size:12pt;text-align:center;width:62%">${esc(title)}</td><td style="${BQ_TD};font-weight:bold" colspan="3">BIÊN BẢN SỐ: ${esc(no)}</td></tr>
+   <tr><td style="${BQ_TD}">Dự án: ${esc(P.name)}</td><td style="${BQ_TD};width:12%">Bắt đầu:</td><td style="${BQ_TD};width:10%">${blank?'':hmB(b,'start')}</td><td style="${BQ_TD}">Ngày ${blank?'':esc(dmyS(b.start))}</td></tr>
+   <tr><td style="${BQ_TD}">Hạng mục: ${esc(P.hangMuc)}</td><td style="${BQ_TD}">Kết thúc:</td><td style="${BQ_TD}">${blank?'':hmB(b,b.end?'end':'start')}</td><td style="${BQ_TD}">Ngày ${blank?'':esc(dmyS(b.end||b.start))}</td></tr>
+   <tr><td style="${BQ_TD}" colspan="4">Địa điểm: ${esc(T0.location||P.location)}</td></tr></table>
+  <table style="width:100%;border-collapse:collapse;margin-top:4px"><tr><td style="${BQ_TD};width:30%;font-weight:bold">Vị trí kiểm tra</td><td style="${BQ_TD};font-weight:bold">Vị trí nghiệm thu</td></tr>
+   <tr><td style="${BQ_TD}">Bản vẽ đính kèm</td><td style="${BQ_TD}">${esc(b.viTri)}</td></tr>
+   <tr><td style="${BQ_TD};font-weight:bold">Tài liệu tham chiếu:</td><td style="${BQ_TD}"></td></tr>
+   <tr><td style="${BQ_TD}">- Bản vẽ thi công số:</td><td style="${BQ_TD}"></td></tr>
+   <tr><td style="${BQ_TD}">- Tiêu chuẩn thi công, nghiệm thu áp dụng:</td><td style="${BQ_TD}">${esc(T0.std||'TCVN 4453-1995: Kết cấu bê tông cốt thép toàn khối. Quy phạm thi công và nghiệm thu')}</td></tr>
+   <tr><td style="${BQ_TD}">- Chỉ dẫn hợp đồng xây lắp:</td><td style="${BQ_TD}">${esc(T0.contract||P.contract)}</td></tr>
+   <tr><td style="${BQ_TD}">- Chỉ thị công trường (nếu có):</td><td style="${BQ_TD}">………………………………</td></tr></table>
+`;
+  const TH=`<table style="width:100%;border-collapse:collapse;margin-top:4px">
+   <tr><td rowspan="2" style="${BQ_TD};width:5%;text-align:center;font-weight:bold">STT</td><td rowspan="2" style="${BQ_TD};text-align:center;font-weight:bold">Nội dung kiểm tra</td><td rowspan="2" style="${BQ_TD};width:13%;text-align:center;font-weight:bold">Phương pháp kiểm tra</td><td rowspan="2" style="${BQ_TD};width:9%;text-align:center;font-weight:bold">Sai số cho phép</td><td rowspan="2" style="${BQ_TD};width:9%;text-align:center;font-weight:bold">Thời gian nghiệm thu</td><td colspan="2" style="${BQ_TD};text-align:center;font-weight:bold">Đánh giá</td><td rowspan="2" style="${BQ_TD};width:8%;text-align:center;font-weight:bold">Ghi chú</td></tr>
+   <tr><td style="${BQ_TD};width:6%;text-align:center;font-weight:bold">Đạt</td><td style="${BQ_TD};width:7%;text-align:center;font-weight:bold">Không đạt</td></tr>`;
+  const END=`<table style="width:100%;border-collapse:collapse;margin-top:6px"><tr><td colspan="4" style="${BQ_TD};font-weight:bold">Kết luận:</td></tr>
+   <tr>${['Lần kiểm tra','Đạt hay không đạt','Những hạng mục không đạt','Ghi chú'].map(x=>`<td style="${BQ_TD};text-align:center;font-weight:bold">${x}</td>`).join('')}</tr>
+   ${[1,2,3].map(n=>`<tr>${tc(`<div style="text-align:center">${n}</div>`)}${tc('')}${tc('')}${tc('')}</tr>`).join('')}</table>
+  ${bqSign(b)}`;
+  const LIM=[470,725];const pages=[];let cur=[],h=0;R.forEach(([rh,html])=>{const lim=LIM[pages.length?1:0];if(h+rh>lim&&cur.length){pages.push(cur);cur=[];h=0}cur.push(html);h+=rh});
+  if(cur.length&&h+230>LIM[pages.length?1:0]){pages.push(cur);cur=[]}pages.push(cur);
+  const pg=pages.map((p,k)=>(k===0?HEAD:'<div style="line-height:1.2;font-size:11pt">')+(p.length?TH+p.join('')+'</table>':'')+(k===pages.length-1?END:'')+'</div>');
+  return pg.join('<!--PAGE-->')}
+
+function bqldaTpl1(){/* nạp bộ mẫu BQLDA (từ file 8.1 Cốt thép ván khuôn và đổ bê tông) vào Mẫu 2 – chỉ Block 4.5 */if(BLK!=='4.5'||S.bqldaTpl1)return;S.bqldaTpl1=true;
+  BQLDA_TPL.forEach(t=>{if(S.templates.some(x=>x.id===t.id))return;const x=JSON.parse(JSON.stringify(t));x.cdt='Ban QLDA Khu Đô Thị Hỗn Hợp Du Lịch Sinh Thái Núi Ông Quán';x.location='Đặc khu Phú Quốc, tỉnh An Giang';if(BLK==='4.5')x.contract='35/2026/HĐ/NDC-CENTRAL';S.templates.push(x)});
+  S.tplSetNames=Object.assign({A:'Coninco',B:'BQLDA'},S.tplSetNames||{});save()}
+function docPYC(b){const P=S.project;const T=tplOf('PYCNT')||{};if(T.layout==='bqlda')return docPYCB(b,T);const nP=sigP(b,'NTP'),nC=sigP(b,'NTC'),tv=sigP(b,'TVGS');
   return `<div data-ln="312" data-lnt="288" data-sa="60" style="line-height:1.35">${quocHieu()}<p style="text-align:right;font-style:italic;margin-top:6px">${dateLine(b.pycDate)}</p>
   <p style="text-align:center;font-weight:bold;font-size:14pt;margin:6px 0 2px">${esc(T.title)}</p><p style="text-align:center;font-weight:bold;margin:0">Số: ${esc(b.pycNo)||'…........................'}</p>
   ${projTable(true)}
@@ -1229,7 +1324,7 @@ function docPYC(b){const P=S.project;const T=tplOf('PYCNT')||{};const nP=sigP(b,
    <tr><td style="font-style:italic;font-weight:bold">Tên: ${nP?esc(nP.name):'…......................'}<br>Chức vụ: ${nP?esc(nP.title):'…..................'}</td><td style="font-style:italic;font-weight:bold">Tên: ${nC?esc(nC.name):'…..............'}<br>Chức vụ: ${nC?esc(nC.title):'...............'}</td></tr></table>
   <table style="width:100%;border-collapse:collapse;margin-top:16px;text-align:center"><tr style="height:34pt"><td rowspan="2" style="${BX};width:15%;font-weight:bold;padding:8px">TƯ VẤN<br>GIÁM SÁT</td><td style="${BX};width:15%;padding:10px">Người nhận:</td><td style="${BX};width:30%">${tv?esc(tv.name):''}</td><td style="${BX};width:12%">Chức vụ:</td><td style="${BX}">${tv?esc(tv.title):''}</td></tr>
   <tr style="height:34pt"><td style="${BX};padding:10px">Ngày nhận:</td><td style="${BX}">${fmtD(b.start)}</td><td style="${BX}">Chữ ký:</td><td style="${BX}"></td></tr></table></div>`}
-function docNTCV(b){const P=S.project;const T=tplOf('NTCV')||{};
+function docNTCV(b){const P=S.project;const T=tplOf('NTCV')||{};if(T.layout==='bqlda')return docNTCVB(b,T);
   const sec=(n,lab,name,o)=>`<p style="margin-top:4px"><b>${n} ${lab}: ${esc(name)}</b></p><table style="width:100%;border-collapse:collapse;margin-left:8px">${people2(b,o)}</table>`;
   return `<div data-ln="252" data-lnt="246" data-sa="20" style="line-height:1.15">${quocHieu()}<p style="text-align:right;font-style:italic;margin-top:6px">${dateLine(b.start)}</p>
   <p style="text-align:center;font-weight:bold;font-size:14pt;margin:6px 0 2px">${esc(T.title)}</p><p style="text-align:center;font-weight:bold;margin:0">Số: ${esc(b.no)||'…........................'}</p>
@@ -1245,7 +1340,7 @@ function docNTCV(b){const P=S.project;const T=tplOf('NTCV')||{};
   <p>${esc(b.note)||'..............................................................................................................'}</p>
   <p><b>5. Chữ ký các bên tham gia nghiệm thu:</b></p>${signRow(b,SIGN3,undefined,6)}</div>
   <div data-ln="252" data-sa="0" style="margin-top:14pt;margin-left:24px">Hồ sơ nghiệm thu bao gồm:<div style="margin-left:24px">1. Phiếu yêu cầu nghiệm thu số: ${esc(b.pycNo)}</div><div style="margin-left:24px">2. Phiếu kết quả thí nghiệm;</div><div style="margin-left:24px">3. Các tài liệu kèm theo.</div></div>`}
-function docCL(b,ci){let cl=b.cls[ci]||b.cls[0];if(!cl)return'';
+function docCL(b,ci){let cl=b.cls[ci]||b.cls[0];if(!cl)return'';{const t0=tplOf(cl.tpl);if(t0&&t0.layout==='bqlda')return docCLB(b,ci)}
   if(typeof UI!=='undefined'&&UI.printSetOn&&UI.printSetOn!==((S.project||{}).tplSet||'A')){/* in theo bộ mẫu khác: lấy nội dung checklist của bộ đó */const m=mkCls(S,[cl.tpl],[cl.no])[0];if(m)cl=Object.assign({},cl,{checks:m.checks,numStyle:m.numStyle})}
 const tp=tplOf(cl.tpl)||{title1:'PHIẾU KIỂM TRA',title2:'',dateLabel:'Ngày phát hành:'};
   const NB=numbered(cl);const nr=NB.length+11;const rh=Math.max(14,Math.min(30,Math.floor(470/nr)));
@@ -1932,7 +2027,7 @@ function pmSel(){const ks=[...document.querySelectorAll('.pk:checked')].map(x=>x
   const allC=[...document.querySelectorAll('.pkc')];const cs=allC.filter(x=>x.checked).map(x=>x.value);
   if(ks.includes('cl')&&allC.length&&!cs.length){toast('Chọn ít nhất 1 loại checklist hoặc bỏ tích Phiếu kiểm tra');return null}
   UI.printCl=Object.fromEntries(allC.map(x=>[x.value,x.checked?1:0]));UI.printKinds=Object.fromEntries(PK.map(([k])=>[k,ks.includes(k)?1:0]));const ps=document.querySelector('.pset:checked');if(ps)UI.printSet=ps.value;return{ks,cs:allC.length?cs:null,set:ps?ps.value:null}}
-function printParts(L,ks,clT){const parts=[];L.forEach(b=>{ensureCls(b);docList(b).forEach(([k])=>{const isC=/^cl\d+$/.test(k);const base=isC?'cl':k;if(!ks.includes(base))return;if(isC&&clT&&!clT.includes((b.cls[+k.slice(2)]||{}).tpl))return;parts.push(buildDoc(b,k))})});return parts}
+function printParts(L,ks,clT){const parts=[];UI._clT=clT||null;UI._clMerge=true;try{L.forEach(b=>{ensureCls(b);docList(b).forEach(([k])=>{const isC=/^cl\d+$/.test(k);const base=isC?'cl':k;if(!ks.includes(base))return;if(isC&&clT&&!clT.includes((b.cls[+k.slice(2)]||{}).tpl))return;{const h=buildDoc(b,k);if(h)h.split('<!--PAGE-->').forEach(x=>parts.push(x))}})})}finally{UI._clT=null;UI._clMerge=false}return parts}
 function fillPage(p,H){/* giãn khoảng cách dòng để phiếu phủ kín trang A4 như form gốc */
   p.style.setProperty('--g','0px');p.classList.add('fill');const h0=p.getBoundingClientRect().height;if(h0>=H*0.97)return;
   let lo=0,hi=40;for(let k=0;k<14;k++){const m=(lo+hi)/2;p.style.setProperty('--g',m+'px');if(p.getBoundingClientRect().height<=H)lo=m;else hi=m}
@@ -1969,7 +2064,7 @@ async function printPages(parts,name,opt){opt=opt||{};
   finally{pa.classList.remove('render');pa.innerHTML='';ov.style.display='none'}}
 async function exportWordMulti(L,ks,clT){
   L.forEach(b=>{if(sg(b).st==='chua')sgSet(b,'in')});save();if(UI.view==='data')L.forEach(b=>xRefresh(b));
-  const parts=[];L.forEach(b=>{ensureCls(b);docList(b).forEach(([k])=>{const isC=/^cl\d+$/.test(k);const base=isC?'cl':k;if(!ks.includes(base))return;if(isC&&clT&&!clT.includes((b.cls[+k.slice(2)]||{}).tpl))return;parts.push(buildDoc(b,k))})});
+  const parts=[];UI._clT=clT||null;UI._clMerge=true;try{L.forEach(b=>{ensureCls(b);docList(b).forEach(([k])=>{const isC=/^cl\d+$/.test(k);const base=isC?'cl':k;if(!ks.includes(base))return;if(isC&&clT&&!clT.includes((b.cls[+k.slice(2)]||{}).tpl))return;{const h=buildDoc(b,k);if(h)h.split('<!--PAGE-->').forEach(x=>parts.push(x))}})})}finally{UI._clT=null;UI._clMerge=false}
   if(!parts.length){toast('Các dòng đã chọn không có phiếu loại này');return}
   const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:'Times New Roman',serif;font-size:12pt;line-height:1.3}p{margin:3pt 0}table{border-collapse:collapse}</style></head><body>${parts.map((p,i)=>(i?'<br clear="all" style="page-break-before:always">':'')+p).join('')}</body></html>`;
   const name=L.length===1?'In_'+L[0].no.replace(/[\/\\]/g,'-'):`In_${L.length}_ho_so_${nowISO().slice(0,10)}`;
@@ -2341,13 +2436,13 @@ async function saveFile(name,data){
   try{const blob=data instanceof Blob?data:new Blob([data],{type:'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Đang tải '+name)}
   catch(e){toast('Trình duyệt chặn tải file ở chế độ này')}
 }
-function docHTML(b,keys){const body=keys.map((k,i)=>(i?'<br clear="all" style="page-break-before:always">':'')+buildDoc(b,k)).join('');
+function docHTML(b,keys){UI._clMerge=true;let hs;try{hs=keys.map(k=>buildDoc(b,k)).filter(Boolean).flatMap(h=>h.split('<!--PAGE-->'))}finally{UI._clMerge=false}const body=hs.map((h,i)=>(i?'<br clear="all" style="page-break-before:always">':'')+h).join('');
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(b.no)}</title><style>body{font-family:'Times New Roman',serif;font-size:12pt;line-height:1.3}p{margin:3pt 0}table{border-collapse:collapse}</style></head><body>${body}</body></html>`}
 async function exportWord(all){
   const b=curB();if(!b)return;const v=validate(b);const keys=all?docList(b).map(d=>d[0]):[UI.doc];
   const fname=('HoSoNT_'+b.no.replace(/[\/\\]/g,'-')+(all?'':'_'+UI.doc)+(v.blocks.length&&b.status!=='approved'?'_NHAP':'')+'.docx');
   if(!window.JSZip){saveFile(fname.replace('.docx','.html'),docHTML(b,keys));return}
-  const html=keys.map((k,i)=>(i?'<br clear="all" style="page-break-before:always">':'')+buildDoc(b,k)).join('');
+  UI._clMerge=true;let hs;try{hs=keys.map(k=>buildDoc(b,k)).filter(Boolean).flatMap(h=>h.split('<!--PAGE-->'))}finally{UI._clMerge=false}const html=hs.map((h,i)=>(i?'<br clear="all" style="page-break-before:always">':'')+h).join('');
   saveFile(fname,await makeDocx(html));
 }
 async function copyDoc(){
@@ -2455,7 +2550,7 @@ function taskFix(){/* hồ sơ trỏ tới công tác đã mất: gắn lại c�
     if(!t){const like=S.tasks.find(x=>x.congTac===b.title)||{};const ph=String(b.viTri||'').split(/\s+trục\s+/i)[0].trim();t=Object.assign({},like,{id:b.taskId,congTac:b.title,name:String(b.title||'').replace(/^Nghiệm thu công tác\s*/i,'').replace(/^./,c=>c.toUpperCase())+' '+ph,code,wbs:code});S.tasks.push(t)}
     else{const pl=S.plans.find(p=>p.id===b.planId)||b._plan;if(pl)pl.taskId=t.id;b.taskId=t.id}n++});
   if(n)save();return n}
-function postLoad(){S.bbnt.forEach(b=>{if(!b.sign){if(b.imported)sgDefaultImported(b);else b.sign={st:'chua'}}});try{sbtR28Fix()}catch(e){console.error(e)}try{applySync()}catch(e){console.error(e)}try{pUndoLegacy()}catch(e){console.error(e)}try{dst1Fix()}catch(e){console.error(e)}try{blankCompFix()}catch(e){console.error(e)}try{sbtDateFix()}catch(e){console.error(e)}try{sbtNoFix()}catch(e){console.error(e)}try{compOrder()}catch(e){console.error(e)}try{delDst1()}catch(e){console.error(e)}try{restoreGrp1()}catch(e){console.error(e)}try{pHoldFix()}catch(e){console.error(e)}try{pHoldFix2()}catch(e){console.error(e)}try{signRestore1()}catch(e){console.error(e)}try{dst1Hold()}catch(e){console.error(e)}try{taskFix()}catch(e){console.error(e)}try{seqFix1()}catch(e){console.error(e)}try{swapFix1()}catch(e){console.error(e)}try{childOrder()}catch(e){console.error(e)}try{holdTick()}catch(e){console.error(e)}try{holdV3()}catch(e){console.error(e)}try{gsFix1()}catch(e){console.error(e)}try{tvFix1()}catch(e){console.error(e)}try{dshb1Tvk()}catch(e){console.error(e)}}
+function postLoad(){S.bbnt.forEach(b=>{if(!b.sign){if(b.imported)sgDefaultImported(b);else b.sign={st:'chua'}}});try{sbtR28Fix()}catch(e){console.error(e)}try{applySync()}catch(e){console.error(e)}try{pUndoLegacy()}catch(e){console.error(e)}try{dst1Fix()}catch(e){console.error(e)}try{blankCompFix()}catch(e){console.error(e)}try{sbtDateFix()}catch(e){console.error(e)}try{sbtNoFix()}catch(e){console.error(e)}try{compOrder()}catch(e){console.error(e)}try{delDst1()}catch(e){console.error(e)}try{restoreGrp1()}catch(e){console.error(e)}try{pHoldFix()}catch(e){console.error(e)}try{pHoldFix2()}catch(e){console.error(e)}try{signRestore1()}catch(e){console.error(e)}try{dst1Hold()}catch(e){console.error(e)}try{taskFix()}catch(e){console.error(e)}try{seqFix1()}catch(e){console.error(e)}try{bqldaTpl1()}catch(e){console.error(e)}try{swapFix1()}catch(e){console.error(e)}try{childOrder()}catch(e){console.error(e)}try{holdTick()}catch(e){console.error(e)}try{holdV3()}catch(e){console.error(e)}try{gsFix1()}catch(e){console.error(e)}try{tvFix1()}catch(e){console.error(e)}try{dshb1Tvk()}catch(e){console.error(e)}}
 function dshb1Tvk(){/* dầm sàn hầm B1 có 2 lần đổ → 2 bộ tháo ván khuôn: 1/DSHB1/TVK (lần 1, 26/08), 2/DSHB1/TVK (lần 2, 27/10) */
   if(S.dshb1Tvk)return;const m1=S.bbnt.find(b=>/^1\/NOQ\/CEN\/KC\/4\.5\/DSHB1\/BBNT$/.test(b.no)),m2=S.bbnt.find(b=>/^2\/NOQ\/CEN\/KC\/4\.5\/DSHB1\/BBNT$/.test(b.no));if(!m1||!m2)return;S.dshb1Tvk=true;
   const all=S.bbnt.concat(S.pourHold||[]);const t2=all.find(b=>isTVK(b)&&b.tvkFor===m2.id);if(!t2||all.some(b=>isTVK(b)&&b.tvkFor===m1.id))return;
