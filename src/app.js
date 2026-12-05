@@ -917,7 +917,7 @@ const BQLDA_TPL=[{"id": "PYCNT__B", "set": "B", "kind": "pyc", "layout": "bqlda"
 /* =================== Bộ mẫu BQLDA (Mẫu 2): YCNT, BBNT, biên bản kiểm tra gộp CT+BCN+VK+BT =================== */
 const BQ_TD='border:1px solid #000;padding:2px 5px;vertical-align:middle';
 function bqProj(T,bold){const P=S.project;const r=(l,v)=>`<tr><td style="width:22%;padding:2px 0;font-weight:bold">${l}</td><td style="padding:2px 0;${bold?'font-weight:bold':''}">: ${esc(v)}</td></tr>`;
-  return `<table style="width:100%;border-collapse:collapse;margin:6px 0">${r('Dự án',P.name)}${r('Hạng mục',P.hangMuc)}${r('Địa điểm',T.location||P.location)}</table>`}
+  return `<table class="nf" style="width:100%;border-collapse:collapse;margin:6px 0">${r('Dự án',P.name)}${r('Hạng mục',P.hangMuc)}${r('Địa điểm',T.location||P.location)}</table>`}
 function bqTime(b,k){const t=hmB(b,k),d=parts(b[k]||b.start);return `${t} ngày ${d?d.d:'…'} tháng ${d?d.m:'…'} năm ${d?d.y:'20…'}`}
 function docPYCB(b,T){/* phiếu yêu cầu nghiệm thu – mẫu BQLDA (theo file 8.1) */const P=S.project;const nt=sigP(b,'NTP'),gt=sigP(b,'NTC'),cdt=sigP(b,'TVGS');const nm=p=>p?esc(p.name):'';
   const C=`${BQ_TD};text-align:center`;
