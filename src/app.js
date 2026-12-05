@@ -1245,11 +1245,11 @@ function sbtNoFix(){/* đánh số lại hồ sơ sau khi đổ BT tự tạo: .
     let k=0;S.bbnt.forEach(x=>{if(x!==b&&noTail(x.no)===tail)k=Math.max(k,leadNo(x.no))});k++;
     b.seq=k;b.no=k+tail;b.pycNo=k+'/'+pb+'/SBT/YCNT';(b.cls||[]).forEach(c=>c.no=k+'/'+base+'/SBT/BBKT'+(bt?'/BT':''));b.lmNo='';b.docs=Object.assign({},b.docs,{lm:false});n++});
   if(n)save()}
-function childOrder(){/* hồ sơ tháo VK / sau khi đổ BT cùng loại: xếp theo số bộ tăng dần */let ch=false;const T={};
-  S.bbnt.forEach(b=>{if(!(b.sbtFor||b.tvkFor))return;(T[noTail(b.no)]=T[noTail(b.no)]||[]).push(b)});
+function childOrder(ns){/* hồ sơ cùng công tác, cùng mã: luôn xếp theo số bộ tăng dần */let ch=false;const T={};
+  S.bbnt.forEach(b=>{if(!(leadNo(b.no)>0))return;const k=b.taskId+'|'+noTail(b.no);(T[k]=T[k]||[]).push(b)});
   Object.values(T).forEach(L=>{if(L.length<2)return;const sorted=L.slice().sort((a,c)=>leadNo(a.no)-leadNo(c.no));if(sorted.every((b,i)=>b===L[i]))return;
     const slots=L.map(b=>S.bbnt.indexOf(b)).sort((a,c)=>a-c);sorted.forEach((b,i)=>{S.bbnt[slots[i]]=b});ch=true});
-  if(ch)save();return ch}
+  if(ch&&!ns)save();return ch}
 function compOrder(){/* hồ sơ tự tạo (sau khi đổ BT, tháo VK) theo đúng thứ tự hồ sơ VK-CT-BT gốc */
   let ch=false;const lead0=s=>String(s||'').replace(/^\s*\d+/,'');const byTail={};
   S.bbnt.forEach(b=>{const f=b.sbtFor||b.tvkFor;if(!f)return;(byTail[noTail(b.no)]=byTail[noTail(b.no)]||[]).push(b)});
@@ -1769,7 +1769,7 @@ async function xlOrigRun(f){try{if(!window.JSZip)throw new Error('Chưa tải đ
   catch(e){console.error(e);toast('Lỗi: '+e.message)}}
 
 /* =================== Render =================== */
-function render(){
+function render(){try{childOrder(true)}catch(e){}
   const keep={};['formPane','bListPane','prevPane','paperWrap','dwrap'].forEach(id=>{const e=document.getElementById(id);if(e)keep[id]=e.scrollTop});
   const ws=window.scrollY;
   $('#view').innerHTML=(V[UI.view]||V.dashboard)();
