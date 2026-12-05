@@ -948,8 +948,8 @@ function docNTCVB(b,T){const P=S.project;const cdt=sigP(b,'TVGS'),gt=sigP(b,'NTC
   <p><b>3. Thời gian nghiệm thu:</b></p><p style="margin-left:18px">- Bắt đầu: ${bqTime(b,'start')}</p><p style="margin-left:18px">- Kết thúc: ${bqTime(b,b.end?'end':'start')}</p><p style="margin-left:18px">- Tại: ${esc(b.place||'Công trường thi công')}</p>
   <p><b>4. Đánh giá công việc xây dựng đã thực hiện:</b></p>
   <p style="margin-left:8px"><b>a. Về tài liệu làm căn cứ nghiệm thu:</b></p>
-  <div style="margin-left:18px;text-align:justify">
-  <p>- Hợp đồng &amp; các phụ lục hợp đồng số: ${esc(T.contract||P.contract)}</p></div></div><!--PAGE--><div style="line-height:1.25"><div style="margin-left:18px;text-align:justify">
+  <div style="margin-left:18px;text-align:left">
+  <p>- Hợp đồng &amp; các phụ lục hợp đồng số: ${esc(T.contract||P.contract)}</p></div></div><!--PAGE--><div style="line-height:1.25"><div style="margin-left:18px;text-align:left">
   <p>- Hồ sơ thiết kế bản vẽ thi công được chủ đầu tư phê duyệt và những thay đổi thiết kế đã được chấp thuận: Nghị định 06/2021/NĐ-CP Quy định chi tiết một số nội dung về quản lý chất lượng, thi công xây dựng và bảo trì công trình xây dựng;</p>
   <p>- Kế hoạch kiểm tra – thí nghiệm (ITP) đã được phê duyệt ${esc(T.itp||'ngày …. tháng …. năm 20…')};</p>
   <p>- Danh mục kiểm tra (check list) số: đính kèm</p>
