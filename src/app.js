@@ -996,7 +996,7 @@ function docCLB(b,ci){/* biên bản kiểm tra BQLDA: 1 biên bản gồm cốt
    <tr><td style="${BQ_TD};width:6%;text-align:center;font-weight:bold">Đạt</td><td style="${BQ_TD};width:7%;text-align:center;font-weight:bold">Không đạt</td></tr>`;
   const END=`<table style="width:100%;border-collapse:collapse;margin-top:6px"><tr><td colspan="4" style="${BQ_TD};font-weight:bold">Kết luận:</td></tr>
    <tr>${['Lần kiểm tra','Đạt hay không đạt','Những hạng mục không đạt','Ghi chú'].map(x=>`<td style="${BQ_TD};text-align:center;font-weight:bold">${x}</td>`).join('')}</tr>
-   ${[1,2,3].map(n=>`<tr>${tc(`<div style="text-align:center">${n}</div>`)}${tc('')}${tc('')}${tc('')}</tr>`).join('')}</table>
+   ${[1,2,3].map(n=>`<tr>${tc(`<div style="text-align:center">${n}</div>`)}${tc(n===1&&!blank?'<div style="text-align:center">Đạt</div>':'')}${tc('')}${tc('')}</tr>`).join('')}</table>
   ${bqSign(b)}`;
   const LIM=[520,740];const pages=[];let cur=[],h=0;R.forEach(([rh,html])=>{const lim=LIM[pages.length?1:0];if(h+rh>lim&&cur.length){pages.push(cur);cur=[];h=0}cur.push(html);h+=rh});
   if(cur.length&&h+200>LIM[pages.length?1:0]){pages.push(cur);cur=[]}pages.push(cur);
