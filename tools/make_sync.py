@@ -41,6 +41,8 @@ if pour_src:
     try:
         pw = openpyxl.load_workbook(pour_src, data_only=True, read_only=True)
         cand = [s for s in pw.worksheets if s.title.strip().lower().startswith('nhật ký đổ bt') and s.sheet_state == 'visible']
+        blk = sys.argv[7] if len(sys.argv) > 7 else ''
+        if blk: cand = [c for c in cand if blk in c.title] or cand
         ps = cand[0] if cand else None
         if ps is None: print('CANH BAO: khong thay sheet Nhat ky do BT')
         else:
@@ -51,8 +53,15 @@ if pour_src:
                 if isinstance(v, float) and v.is_integer(): return int(v)
                 if isinstance(v, str) and v.startswith('#'): return ''
                 return v if isinstance(v, (int, float)) else str(v).strip()
+            hdr = [str(x or '').lower() for x in next(ps.iter_rows(min_row=1, max_row=1, max_col=34, values_only=True))]
+            noTang = len(hdr) > 5 and 'tầng' not in hdr[5]  # sheet 4.6 không có cột Tầng
             for i, r in enumerate(ps.iter_rows(min_row=2, max_col=34, values_only=True), start=2):
                 r = list(r) + [None] * 34
+                if noTang:  # không có cột Tầng: lấy phần cấu kiện + tầng trong tên (bỏ 'Bê tông', 'trục …', 'Block …') làm khóa nhóm
+                    import re as _re
+                    k = _re.sub(r'(?i)^\s*bê\s*tông\s*', '', ' '.join(str(r[3] or '').split()))
+                    k = _re.split(r'(?i)\s+trục\s+|\s+block\s+', k)[0].strip()
+                    r = r[:5] + [k] + r[5:]
                 if not r[3] or not dd(r[1]): continue
                 pours.append({'row': i, 'stt': tx(r[0]), 'd': dd(r[1]), 'd2': dd(r[2]), 'desc': ' '.join(str(r[3]).split()), 'blk': tx(r[4]), 'tang': tx(r[5]),
                               'mac': tx(r[6]), 'klLT': tx(r[7]), 'klTT': tx(r[8]), 'ntp': tx(r[9]), 'tvgs': tx(r[10]), 'gs': tx(r[11]), 'mau': tx(r[12]),
