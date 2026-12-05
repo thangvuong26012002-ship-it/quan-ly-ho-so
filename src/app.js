@@ -1245,8 +1245,8 @@ function sbtNoFix(){/* đánh số lại hồ sơ sau khi đổ BT tự tạo: .
     let k=0;S.bbnt.forEach(x=>{if(x!==b&&noTail(x.no)===tail)k=Math.max(k,leadNo(x.no))});k++;
     b.seq=k;b.no=k+tail;b.pycNo=k+'/'+pb+'/SBT/YCNT';(b.cls||[]).forEach(c=>c.no=k+'/'+base+'/SBT/BBKT'+(bt?'/BT':''));b.lmNo='';b.docs=Object.assign({},b.docs,{lm:false});n++});
   if(n)save()}
-function bcnAdd(){/* dầm sàn chưa ký (chưa in / đã in chờ ký): thêm checklist băng cản nước (mỗi hồ sơ kiểm 1 lần, xoá đi thì không thêm lại) */let n=0;if(!tplOf('CL_BANGCN'))return 0;
-  S.bbnt.concat(S.pourHold||[]).forEach(b=>{if(b.bcn1||!/^\d+\/NOQ\/CEN\/KC\/[\d.]+\/DS[^/]*\/BBNT$/.test(String(b.no||''))||!['chua','in'].includes(sg(b).st))return;b.bcn1=true;const L=b.cls||(b.cls=[]);
+function bcnAdd(){/* dầm sàn + cột vách tầng hầm (CVB) chưa ký (chưa in / đã in chờ ký): thêm checklist băng cản nước (mỗi hồ sơ kiểm 1 lần, xoá đi thì không thêm lại) */let n=0;if(!tplOf('CL_BANGCN'))return 0;
+  S.bbnt.concat(S.pourHold||[]).forEach(b=>{if(b.bcn1||!/^\d+\/NOQ\/CEN\/KC\/[\d.]+\/(DS|CVB)[^/]*\/BBNT$/.test(String(b.no||''))||!['chua','in'].includes(sg(b).st))return;b.bcn1=true;const L=b.cls||(b.cls=[]);
     if(L.some(c=>c.tpl==='CL_BANGCN'))return;const bt=L.find(c=>c.tpl==='CL_BETONG')||L[L.length-1];if(!bt)return;const m=mkCls(S,['CL_BANGCN'],[bt.no])[0];if(!m)return;L.push(m);n++});return n}
 function childOrder(ns){/* hồ sơ cùng công tác, cùng mã: luôn xếp theo số bộ tăng dần */let ch=false;const T={};
   S.bbnt.forEach(b=>{if(!(leadNo(b.no)>0))return;const k=b.taskId+'|'+noTail(b.no);(T[k]=T[k]||[]).push(b)});
