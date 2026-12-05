@@ -430,6 +430,8 @@ async function appWatch(){if(APPW.busy||document.hidden)return;APPW.busy=true;
   try{const m=await appVer();if(m&&APPW.mod==null)APPW.mod=m;
     else if(m&&m!==APPW.mod){const ae=document.activeElement;const typing=ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable);
       if(!typing){try{if(typeof FS!=='undefined'&&FS.ok)await fsSaveNow()}catch(e){}toast('Có bản app mới – đang tải lại…');setTimeout(()=>location.reload(),600);return}}
+    if(typeof FS!=='undefined'&&FS.ok&&FS.dir){let sm=null;try{sm=(await (await FS.dir.getFileHandle(SYNC_FILE)).getFile()).lastModified}catch(e){}
+      if(sm&&APPW.sync==null)APPW.sync=sm;else if(sm&&sm!==APPW.sync){const ae=document.activeElement;if(!(ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable))){try{await fsSaveNow()}catch(e){}toast('Excel vừa được cập nhật – đang nạp lại…');setTimeout(()=>location.reload(),600);return}}}
     if(typeof FS!=='undefined'&&FS.ok){await fsExternal();await fsInbox()}}catch(e){console.error(e)}finally{APPW.busy=false}}
 setInterval(appWatch,5000);
 const FS_ON=!(window.claude&&typeof window.claude.use==='function')&&typeof window.showDirectoryPicker==='function';
