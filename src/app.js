@@ -1472,7 +1472,7 @@ function applyPours(Y){
   PS.forEach(P=>{const b=pLink(P);if(b){if(!L[pKey(P)]){L[pKey(P)]=b.id;changed=true}const c=pCodeOf(b);if(P.tang&&c&&!codeMap[P.tang])codeMap[P.tang]=c;if(P.d>maxD)maxD=P.d}res.push({P,b})});
   const codeFor=P=>codeMap[P.tang]||(/^[A-Z0-9]{2,8}$/.test(String(P.tang||'').trim())?String(P.tang).trim():'');
   let made=0;const madeNos=[];
-  res.forEach(r=>{if(r.b||L[pKey(r.P)])return;if(r.P.d<=maxD||r.P.d<=S.pourSince)return;const c=codeFor(r.P);if(!c)return;const o=pCreate(r.P,c);if(o&&o.length){o.forEach(pHold);L[pKey(r.P)]=o[0].id;r.b=o[0];made+=o.length;madeNos.push(o[0].no);changed=true}});
+  res.forEach(r=>{if(r.b||L[pKey(r.P)])return;if(r.P.d<maxD||r.P.d<=S.pourSince)return;/* cùng ngày với lần đổ mới nhất vẫn được tự tạo */const c=codeFor(r.P);if(!c)return;const o=pCreate(r.P,c);if(o&&o.length){o.forEach(pHold);L[pKey(r.P)]=o[0].id;r.b=o[0];made+=o.length;madeNos.push(o[0].no);changed=true}});
   res.forEach(({P,b})=>{if(!b||b.fromPour)return;let ch=false;if(!b.mac&&P.mac){b.mac=String(P.mac);ch=true}if(!b.doSut&&P.doSut){b.doSut=String(P.doSut);ch=true}if(b.klTT===''&&(P.klTT!==''||P.klLT!=='')){b.klTT=P.klTT!==''?+P.klTT:+P.klLT;ch=true}if(ch)changed=true});
   {/* lần đổ mới đã có biên bản trong DATA (nạp từ Excel HSNT) mà thiếu tháo VK / sau khi đổ BT: tự tạo vào hàng chờ, mỗi lần đổ một lần */
     const K=S.pourKids=S.pourKids||{};
