@@ -1145,7 +1145,7 @@ function dmSorter(p,plain){const pos=dmOrder();const o=new Map((p.order||[]).map
 function dmAll(p){const used=dmUsedBefore(p);return dmCand(p).filter(b=>!used.has(b.id)).sort(dmSorter(p))}
 function dmTaskList(){/* các công tác (nhóm trong sheet DATA) theo đúng thứ tự Excel */
   const pos=dmOrder(),m={};S.bbnt.forEach(b=>{const v=pos.get(b.id);const o=m[b.taskId]||(m[b.taskId]={n:0,ky:0,min:v});o.n++;if(sg(b).st==='ky')o.ky++;if(v<o.min)o.min=v});
-  return S.tasks.filter(t=>m[t.id]).map(t=>Object.assign({t},m[t.id])).sort((a,b)=>a.min-b.min)}
+  return S.tasks.filter(t=>m[t.id]).map(t=>Object.assign({t},m[t.id]))/* theo đúng thứ tự nhóm trong DATA */}
 function payTaskModal(pid){const p=S.payments.find(x=>x.id===pid);if(!p)return;payDef(p);const sel=new Set(p.tasks||[]);
   const other={};S.payments.forEach(q=>{if(q!==p)(q.tasks||[]).forEach(id=>(other[id]=other[id]||[]).push(q.name))});
   const L=dmTaskList();
