@@ -734,6 +734,10 @@ async function appWatch(){if(APPW.busy||document.hidden)return;APPW.busy=true;
       if(sm&&APPW.sync==null)APPW.sync=sm;else if(sm&&sm!==APPW.sync){const ae=document.activeElement;if(!(ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable))){try{await fsSaveNow()}catch(e){}toast('Excel vừa được cập nhật – đang nạp lại…');setTimeout(()=>location.reload(),600);return}}}
     if(typeof FS!=='undefined'&&FS.ok){await fsExternal();await fsInbox()}}catch(e){console.error(e)}finally{APPW.busy=false}}
 setInterval(appWatch,5000);
+/* Excel trên ổ Z: đã liên kết → kiểm tra mỗi 15 giây, file đổi là nạp ngay (không cần F5) */
+setInterval(()=>{if(!document.hidden)xaRun(false).catch(()=>{})},15000);
+document.addEventListener('pointerdown',async function xaAsk(){/* trình duyệt chỉ cho xin lại quyền đọc ổ Z: khi người dùng bấm */
+  document.removeEventListener('pointerdown',xaAsk);try{const H=await xaHandles();let ok=false;for(const h of [H.a,H.b])if(h&&await xaPerm(h,true))ok=true;if(ok)xaRun(false)}catch(e){}},{once:false});
 const FS_ON=!(window.claude&&typeof window.claude.use==='function')&&typeof window.showDirectoryPicker==='function';
 function idb(){return new Promise((res,rej)=>{const q=indexedDB.open('hsnt_fs',1);q.onupgradeneeded=()=>q.result.createObjectStore('h');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
 async function idbGet(k){const d=await idb();return new Promise(r=>{const q=d.transaction('h').objectStore('h').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}
@@ -766,7 +770,7 @@ async function xaPick(kind){try{const h=await window.showDirectoryPicker({id:'hs
 async function xaFind(dir,kind){const L=[];for await(const [n,h] of dir.entries()){if(h.kind!=='file'||/^~\$/.test(n)||!/\.xls[xm]$/i.test(n))continue;L.push([n,h])}
   const B=BLK.replace('.','\\.');let pick=null;
   if(kind==='xlA'){pick=L.find(([n])=>n==='CEN_HS_HSNT_KẾT CẤU BLOCK '+BLK+'..xlsm')||null;if(!pick){const C=L.filter(([n])=>/HSNT/i.test(n)&&new RegExp(B).test(n)&&!/backup|_WEB_/i.test(n));for(const c of C){c.m=(await c[1].getFile()).lastModified}C.sort((x,y)=>y.m-x.m);pick=C[0]||null}}
-  else{pick=L.find(([n])=>n==='NOQ _ THEO DÕI VẬT TƯ NHẬP VÀO CÔNG TRÌNH '+BLK+'.xlsx')||null;if(!pick){const C=L.filter(([n])=>/VẬT TƯ/i.test(n.normalize('NFC'))&&new RegExp(B).test(n));for(const c of C){c.m=(await c[1].getFile()).lastModified}C.sort((x,y)=>y.m-x.m);pick=C[0]||null}}
+  else{pick=L.find(([n])=>n==='NOQ _ THEO DÕI VẬT TƯ NHẬP VÀO CÔNG TRÌNH '+BLK+'.xlsx')||null;if(!pick){let C=L.filter(([n])=>/VẬT TƯ/i.test(n.normalize('NFC'))&&new RegExp(B).test(n));if(!C.length)C=L.filter(([n])=>/VẬT TƯ/i.test(n.normalize('NFC'))&&!/REV\d/i.test(n));for(const c of C){c.m=(await c[1].getFile()).lastModified}C.sort((x,y)=>y.m-x.m);pick=C[0]||null}}
   return pick?{name:pick[0],file:await pick[1].getFile()}:null}
 function xaColor(c){try{const s=c&&c.s;const rgb=s&&s.fgColor&&s.fgColor.rgb;if(!rgb||!s.patternType||s.patternType==='none')return'';const h=String(rgb).slice(-6).toUpperCase();const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
   if(r>200&&g>200&&b<120)return'y';if(b>180&&r<120)return'b';if(g>150&&r<150&&b<150)return'g'}catch(e){}return''}
@@ -784,7 +788,7 @@ async function xaRun(force){/* đọc file Excel nếu có thay đổi so với 
         const colors={};for(let i=0;i<rows.length;i++){const sc=ws['S'+(i+1)];if(sc&&sc.v!=null&&sc.v!==''){const k=xaColor(sc)||xaColor(ws['T'+(i+1)]);if(k)colors[i]=k}}
         Y.rows=rows;Y.colors=colors;Y.file=A.name;Y.count=rows.slice(24).filter(r=>r.length>18&&String(r[18]).trim()).length;msg.push('HSNT')}}
     if(Bf&&(sb!==String(Y0.stamp||'').split('-')[1]||force)){fsStat('⟳ Đang đọc '+esc(Bf.name)+'…');
-      const buf=await Bf.file.arrayBuffer();const names=XLSX.read(buf,{type:'array',bookSheets:true}).SheetNames;const pn=names.find(n=>/^nhật ký đổ bt/i.test(n.trim()));
+      const buf=await Bf.file.arrayBuffer();const names=XLSX.read(buf,{type:'array',bookSheets:true}).SheetNames;const pn=names.find(n=>/^nhật ký đổ bt/i.test(n.trim())&&n.includes(BLK))||names.find(n=>/^nhật ký đổ bt/i.test(n.trim()));
       if(pn){const wb=XLSX.read(buf,{type:'array',cellDates:true,sheets:[pn]});Y.pours=xlPours(wb.Sheets[pn]);Y.pourFile=Bf.name;msg.push('nhật ký đổ BT ('+Y.pours.length+' lần)')}}
     window.SYNC=Y;XA.last=stamp;applySync();render();if(msg.length)toast('Đã đọc Excel trên ổ Z: '+msg.join(' + '));
     const d=new Date();fsStat(`💾 Đã lưu ổ D ${pad(d.getHours())}:${pad(d.getMinutes())} · Excel ${pad(d.getHours())}:${pad(d.getMinutes())}`)}
@@ -1796,7 +1800,7 @@ function pourState(){const Y=window.SYNC;const PS=(Y&&Y.pours)||[];const L=S.pou
   const noSbt=[];PS.forEach(P=>{const id=L[pKey(P)];const b=id&&id!=='x'&&S.bbnt.find(x=>x.id===id);if(!b||(S.sbtSkip||{})[b.id])return;const ms=!sbtOf(b),cd=pCodeOf(b),mt=S.bbnt.some(x=>isTVK(x)&&pCodeOf(x)===cd)&&!tvkOf(b);if(ms||mt)noSbt.push({P,b,ms,mt})});
   return {n:PS.length,miss,diff,auto,noSbt}}
 function pourBadge(){const Y=window.SYNC;if(!Y||!(Y.pours||[]).length)return'';const s=pourState();
-  return `<button class="btn sm" data-act="xlReload" title="Chọn file HSNT và/hoặc file vật tư trên ổ Z: để cập nhật ngay">⟳ Cập nhật từ Excel</button>${FS_ON?' <button class="btn sm ghost" data-act="xaOpen" title="Liên kết thư mục Excel để app tự đọc khi mở / F5">🔗 Tự cập nhật khi F5</button>':''} <button class="btn sm" data-act="pourOpen" title="Đối chiếu với file Nhật ký đổ BT">🧱 Nhật ký đổ BT: ${s.n} lần${s.auto.length?` · <b style="color:var(--green)">${s.auto.length} tự tạo</b>`:''}${(S.pourHold||[]).length?` · <b style="color:#7c3aed">${S.pourHold.length} chờ đưa vào DATA</b>`:''}${s.miss.length?` · <b style="color:var(--red)">${s.miss.length} chưa có HS</b>`:''}${s.diff.length?` · <b style="color:var(--amber)">${s.diff.length} lệch</b>`:''}${s.noSbt.length?` · <b style="color:var(--red)">${s.noSbt.length} thiếu hồ sơ đi kèm</b>`:''}</button>`}
+  return `<button class="btn sm" data-act="xlReload" title="Chọn file HSNT và/hoặc file vật tư trên ổ Z: để cập nhật ngay">⟳ Cập nhật từ Excel</button>${FS_ON?' <button class="btn sm ghost" data-act="xaOpen" title="Liên kết thư mục Excel để app tự đọc khi mở / F5">🔗 Tự cập nhật từ Excel</button>':''} <button class="btn sm" data-act="pourOpen" title="Đối chiếu với file Nhật ký đổ BT">🧱 Nhật ký đổ BT: ${s.n} lần${s.auto.length?` · <b style="color:var(--green)">${s.auto.length} tự tạo</b>`:''}${(S.pourHold||[]).length?` · <b style="color:#7c3aed">${S.pourHold.length} chờ đưa vào DATA</b>`:''}${s.miss.length?` · <b style="color:var(--red)">${s.miss.length} chưa có HS</b>`:''}${s.diff.length?` · <b style="color:var(--amber)">${s.diff.length} lệch</b>`:''}${s.noSbt.length?` · <b style="color:var(--red)">${s.noSbt.length} thiếu hồ sơ đi kèm</b>`:''}</button>`}
 function pourModal(){const s=pourState();const I=S.pourInfo||{};
   const row=(P,extra)=>`<tr><td class="small">${fmtD(P.d)}</td><td class="small">${esc(P.desc)}</td><td class="small">${esc(P.tang)}</td><td class="small">${esc(P.mac)}</td><td class="small" style="text-align:right">${esc(P.klLT)}</td><td style="white-space:nowrap;text-align:right">${extra}</td></tr>`;
   const h=`<h3 style="display:flex;align-items:center;gap:10px">Đối chiếu Nhật ký đổ bê tông → DATA ${(S.pourUndo||[]).length?`<button class="btn sm" data-act="pourUndo" style="margin-left:auto">↶ Hoàn tác (${esc(S.pourUndo[S.pourUndo.length-1].label)})</button>`:''}</h3><p class="mut small">File: <b>${esc(I.file)}</b> · ${s.n} lần đổ. Lần đổ mới (sau lần đổ cuối đã có hồ sơ) được tự tạo bộ hồ sơ theo mẫu lần đổ gần nhất cùng mã (số BBNT nối tiếp, kèm tháo VK / hoàn công nếu mẫu có). Dòng tự tạo mang trạng thái “Chưa in”.</p>
@@ -2472,7 +2476,9 @@ function xlCv(v){if(v==null)return'';if(v instanceof Date){if(v.getFullYear()<19
 function xlSheetRows(ws){const rg=XLSX.utils.decode_range(ws['!ref']||'A1');const raw=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:'',blankrows:true});return Array(rg.s.r).fill([]).concat(raw)}
 function xlPours(ws){const out=[];const rows=xlSheetRows(ws);const dd=v=>{if(!(v instanceof Date)||v.getFullYear()<1901)return'';const t=new Date(v.getTime()+12*3600e3);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
   const tx=v=>{v=xlCv(v);return typeof v==='string'?v.trim():v};
-  for(let i=1;i<rows.length;i++){const r=(rows[i]||[]).concat(Array(34).fill(''));if(!r[3]||!dd(r[1]))continue;
+  const noT=!/tầng/i.test(String(xlCv((rows[0]||[])[5])||''));/* sheet 4.6 không có cột Tầng */
+  for(let i=1;i<rows.length;i++){let r=(rows[i]||[]).concat(Array(34).fill(''));if(!r[3]||!dd(r[1]))continue;
+    if(noT){const k=String(r[3]).split(/\s+/).join(' ').trim().replace(/^bê\s*tông\s*/i,'').split(/\s+trục\s+|\s+block\s+/i)[0].trim();r=r.slice(0,5).concat([k],r.slice(5))}
     out.push({row:i+1,stt:tx(r[0]),d:dd(r[1]),d2:dd(r[2]),desc:String(r[3]).split(/\s+/).join(' ').trim(),blk:tx(r[4]),tang:tx(r[5]),mac:tx(r[6]),klLT:tx(r[7]),klTT:tx(r[8]),ntp:tx(r[9]),tvgs:tx(r[10]),gs:tx(r[11]),mau:tx(r[12]),
       tBD:tx(r[13]),tKT:tx(r[14]),ncc:tx(r[15]),pp:tx(r[16]),doSut:tx(r[17]),r7:dd(r[18]),r28:dd(r[27])})}return out}
 function xlReloadPick(){let inp=document.getElementById('xlReloadIn');if(!inp){inp=document.createElement('input');inp.type='file';inp.multiple=true;inp.accept='.xlsm,.xlsx';inp.id='xlReloadIn';inp.style.display='none';document.body.appendChild(inp);
@@ -2484,7 +2490,7 @@ async function xlReloadRun(files){if(!window.XLSX){toast('Chưa tải được t
   try{for(const f of files){msg('Đang đọc '+esc(f.name)+'…');await new Promise(r=>setTimeout(r,30));const buf=await f.arrayBuffer();
       const names=XLSX.read(buf,{type:'array',bookSheets:true}).SheetNames;
       if(names.includes('DATA')){const wb=XLSX.read(buf,{type:'array',cellDates:true,sheets:['DATA']});rows=xlSheetRows(wb.Sheets.DATA).map(r=>{const x=(r||[]).slice(0,39).map(xlCv);while(x.length&&x[x.length-1]==='')x.pop();return x});fn=f.name}
-      const pn=names.find(n=>/^nhật ký đổ bt/i.test(n.trim()));if(pn){const wb=XLSX.read(buf,{type:'array',cellDates:true,sheets:[pn]});pours=xlPours(wb.Sheets[pn]);pfn=f.name}}
+      const pn=names.find(n=>/^nhật ký đổ bt/i.test(n.trim())&&n.includes(BLK))||names.find(n=>/^nhật ký đổ bt/i.test(n.trim()));if(pn){const wb=XLSX.read(buf,{type:'array',cellDates:true,sheets:[pn]});pours=xlPours(wb.Sheets[pn]);pfn=f.name}}
     if(!rows&&!pours){toast('Không thấy sheet DATA hay sheet Nhật ký đổ BT trong file đã chọn');return}
     let add=0,upd=0,made=0;
     if(rows){const r=importDATA(S,rows,{update:true,status:'approved',colors:{}});add=r.added;upd=r.updated;S.syncInfo=Object.assign({},S.syncInfo||{},{file:fn,at:nowISO(),count:rows.filter((x,i)=>i>=24&&x.length>18&&String(x[18]).trim()).length,manual:true})}
