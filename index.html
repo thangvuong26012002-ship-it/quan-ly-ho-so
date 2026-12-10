@@ -1719,12 +1719,13 @@ function pCreate(P,code){/* tạo bộ hồ sơ cho lần đổ P theo mẫu l�
   const byDate=(a,b)=>(b.start||'').localeCompare(a.start||'');
   let T=S.bbnt.filter(b=>isBT(b)&&pCodeOf(b)===code).sort(byDate)[0];
   if(!T){/* mã mới (VD DST2): lấy mẫu cùng loại gần nhất (DST1) rồi đổi mã, mở nhóm công việc mới */
-    const pre=code.replace(/\d+[A-Z]?$/,'');if(pre)T=S.bbnt.filter(b=>isBT(b)&&pCodeOf(b).replace(/\d+[A-Z]?$/,'')===pre).sort(byDate)[0]}
+    let pre=code.replace(/\d+[A-Z]?$/,'');
+    while(!T&&pre.length>=2){T=S.bbnt.filter(b=>isBT(b)&&pCodeOf(b).replace(/\d+[A-Z]?$/,'').startsWith(pre)).sort(byDate)[0];pre=pre.slice(0,-1)}/* CVT1 chưa có → lấy mẫu cột vách gần nhất (CVB…) */}
   if(!T)return null;const fromCode=pCodeOf(T),swap=fromCode!==code;
   const fixNo=s=>swap&&s?String(s).replace('/'+fromCode+'/','/'+code+'/'):s;
   const ph=s=>String(s||'').replace(/^\s*bê\s*tông\s*/i,'').split(/\s+trục\s+/i)[0].trim();
   const oldPh=ph(T.viTri),newPh=ph(P.desc);
-  const taskFor=t0=>{if(!swap)return t0.taskId;const tt=task(t0.taskId)||{};const nm=oldPh&&tt.name&&tt.name.includes(oldPh)?tt.name.replace(oldPh,newPh):(tt.name||'')+' '+code;
+  const taskFor=t0=>{if(!swap)return t0.taskId;const tt=task(t0.taskId)||{};const FL=/tầng\s+(?:hầm\s+)?[A-Z0-9]+(?:\s+lửng)?/i;const nf=(newPh.match(FL)||[])[0];const nm=oldPh&&tt.name&&tt.name.includes(oldPh)?tt.name.replace(oldPh,newPh):(nf&&FL.test(tt.name||''))?String(tt.name).replace(FL,nf):(tt.name||'')+' '+code;
     let nt=S.tasks.find(x=>x.name===nm&&x.hm===tt.hm)||S.tasks.find(x=>x.hm===tt.hm&&x.code&&x.code===(String(tt.code||'').replace(fromCode,code)));if(!nt){nt=Object.assign({},tt,{id:uid(),name:nm,code:String(tt.code||'').replace(fromCode,code),wbs:String(tt.wbs||'').replace(fromCode,code)});S.tasks.push(nt)}return nt.id};
   const comp=S.bbnt.filter(b=>b!==T&&!isBT(b)&&pSim(b.viTri,T.viTri)>=0.99&&dDiff(b.start,T.start)>=-3&&dDiff(b.start,T.start)<=5);
   const delta=dDiff(P.d,T.start);const vt=String(P.desc).replace(/^\s*bê\s*tông\s*/i,'').trim();const out=[];
@@ -1802,7 +1803,7 @@ function pourState(){const Y=window.SYNC;const PS=(Y&&Y.pours)||[];const L=S.pou
 function pourBadge(){const Y=window.SYNC;if(!Y||!(Y.pours||[]).length)return'';const s=pourState();
   return `<button class="btn sm" data-act="xlReload" title="Chọn file HSNT và/hoặc file vật tư trên ổ Z: để cập nhật ngay">⟳ Cập nhật từ Excel</button>${FS_ON?' <button class="btn sm ghost" data-act="xaOpen" title="Liên kết thư mục Excel để app tự đọc khi mở / F5">🔗 Tự cập nhật từ Excel</button>':''} <button class="btn sm" data-act="pourOpen" title="Đối chiếu với file Nhật ký đổ BT">🧱 Nhật ký đổ BT: ${s.n} lần${s.auto.length?` · <b style="color:var(--green)">${s.auto.length} tự tạo</b>`:''}${(S.pourHold||[]).length?` · <b style="color:#7c3aed">${S.pourHold.length} chờ đưa vào DATA</b>`:''}${s.miss.length?` · <b style="color:var(--red)">${s.miss.length} chưa có HS</b>`:''}${s.diff.length?` · <b style="color:var(--amber)">${s.diff.length} lệch</b>`:''}${s.noSbt.length?` · <b style="color:var(--red)">${s.noSbt.length} thiếu hồ sơ đi kèm</b>`:''}</button>`}
 function pourModal(){const s=pourState();const I=S.pourInfo||{};
-  const row=(P,extra)=>`<tr><td class="small">${fmtD(P.d)}</td><td class="small">${esc(P.desc)}</td><td class="small">${esc(P.tang)}</td><td class="small">${esc(P.mac)}</td><td class="small" style="text-align:right">${esc(P.klLT)}</td><td style="white-space:nowrap;text-align:right">${extra}</td></tr>`;
+  const row=(P,extra)=>`<tr><td class="small">${fmtD(P.d)}</td><td class="small">${esc(P.desc)}</td><td class="small">${esc(P.tang)}</td><td class="small">${esc(P.mac)}</td><td class="small" style="text-align:right">${esc(typeof P.klLT==='number'?+P.klLT.toFixed(2):P.klLT)}</td><td style="white-space:nowrap;text-align:right">${extra}</td></tr>`;
   const h=`<h3 style="display:flex;align-items:center;gap:10px">Đối chiếu Nhật ký đổ bê tông → DATA ${(S.pourUndo||[]).length?`<button class="btn sm" data-act="pourUndo" style="margin-left:auto">↶ Hoàn tác (${esc(S.pourUndo[S.pourUndo.length-1].label)})</button>`:''}</h3><p class="mut small">File: <b>${esc(I.file)}</b> · ${s.n} lần đổ. Lần đổ mới (sau lần đổ cuối đã có hồ sơ) được tự tạo bộ hồ sơ theo mẫu lần đổ gần nhất cùng mã (số BBNT nối tiếp, kèm tháo VK / hoàn công nếu mẫu có). Dòng tự tạo mang trạng thái “Chưa in”.</p>
   <div style="max-height:62vh;overflow:auto">
   <details class="pdx" ${UI.pmOpen?'open':''} ontoggle="UI.pmOpen=this.open" style="margin-top:12px"><summary><h4 style="display:inline;margin:0">Chưa có hồ sơ trong DATA · ${s.miss.length}</h4></summary>
