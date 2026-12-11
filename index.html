@@ -1777,7 +1777,11 @@ function applyPours(Y){
       gone.forEach(k=>{if(L[k]&&!S.bbnt.some(b=>b.id===L[k]))delete L[k]});save();setTimeout(()=>toast('Nhật ký đổ BT: đã bỏ '+rm.length+' hồ sơ chờ của lần đổ đã xóa khỏi Excel ('+rm.map(b=>b.no).join(', ')+')'),900)}}
   const codeMap={};let maxD='',changed=false;const res=[];
   PS.forEach(P=>{const b=pLink(P);if(b){if(!L[pKey(P)]){L[pKey(P)]=b.id;changed=true}const c=pCodeOf(b);if(P.tang&&c&&!codeMap[P.tang])codeMap[P.tang]=c;if(P.d>maxD)maxD=P.d}res.push({P,b})});
-  const codeFor=P=>codeMap[P.tang]||(/^[A-Z0-9]{2,8}$/.test(String(P.tang||'').trim())?String(P.tang).trim():'');
+  const codeGuess=t=>{/* tầng/hạng mục mới chưa có mã: suy từ hạng mục tương tự (VD dầm dẫn N3 → DDHN3 thì dầm dẫn hướng N2 → DDHN2) */
+    t=String(t||'').trim();const m=t.match(/\b([A-Z]{1,2})(\d+)\b/);if(!m)return'';const w2=t.toLowerCase().split(/\s+/).slice(0,2).join(' ');
+    for(const [k,c] of Object.entries(codeMap)){const mk=String(k).match(/\b([A-Z]{1,2})(\d+)\b/);if(!mk||mk[1]!==m[1]||String(k).toLowerCase().split(/\s+/).slice(0,2).join(' ')!==w2)continue;
+      if(c.endsWith(mk[1]+mk[2]))return c.slice(0,-(mk[1]+mk[2]).length)+m[1]+m[2]}return''};
+  const codeFor=P=>codeMap[P.tang]||(/^[A-Z0-9]{2,8}$/.test(String(P.tang||'').trim())?String(P.tang).trim():'')||codeGuess(P.tang);
   let made=0;const madeNos=[];
   res.forEach(r=>{if(r.b||L[pKey(r.P)])return;if(r.P.d<maxD||r.P.d<=S.pourSince)return;/* cùng ngày với lần đổ mới nhất vẫn được tự tạo */const c=codeFor(r.P);if(!c)return;const o=pCreate(r.P,c);if(o&&o.length){o.forEach(pHold);L[pKey(r.P)]=o[0].id;r.b=o[0];made+=o.length;madeNos.push(o[0].no);changed=true}});
   res.forEach(({P,b})=>{if(!b||b.fromPour)return;let ch=false;if(!b.mac&&P.mac){b.mac=String(P.mac);ch=true}if(!b.doSut&&P.doSut){b.doSut=String(P.doSut);ch=true}if(b.klTT===''&&(P.klTT!==''||P.klLT!=='')){b.klTT=P.klTT!==''?+P.klTT:+P.klLT;ch=true}if(ch)changed=true});
