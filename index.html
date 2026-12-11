@@ -777,7 +777,7 @@ function xaColor(c){try{const s=c&&c.s;const rgb=s&&s.fgColor&&s.fgColor.rgb;if(
 async function xaRun(force){/* đọc file Excel nếu có thay đổi so với lần trước rồi nạp như sync.js */
   if(XA.busy||!window.XLSX)return;const H=await xaHandles();if(!H.a&&!H.b)return;XA.busy=true;
   try{const okA=await xaPerm(H.a,false),okB=await xaPerm(H.b,false);if(!okA&&!okB){XA.busy=false;return}
-    const A=okA?await xaFind(H.a,'xlA'):null,Bf=okB?await xaFind(H.b,'xlB'):null;const Y0=window.SYNC||{};const old=String(Y0.stamp||S._syncStamp||'').split('-');
+    let A=okA?await xaFind(H.a,'xlA'):null;const Bf=okB?await xaFind(H.b,'xlB'):null;if(A&&!A.name.includes(BLK)){toast('⚠ Thư mục HSNT đã liên kết không có file của Block '+BLK+' – không nạp.');A=null}const Y0=window.SYNC||{};const old=String(Y0.stamp||S._syncStamp||'').split('-');
     const sa=A?String(A.file.lastModified):(old[0]||'0'),sb=Bf?String(Bf.file.lastModified):(old[1]||'0');const stamp=sa+'-'+sb;
     if(!force&&stamp===String(Y0.stamp||'')&&XA.last===stamp){XA.busy=false;return}
     if(!force&&stamp===String(Y0.stamp||'')){XA.last=stamp;XA.busy=false;return}
@@ -788,7 +788,8 @@ async function xaRun(force){/* đọc file Excel nếu có thay đổi so với 
         const colors={};for(let i=0;i<rows.length;i++){const sc=ws['S'+(i+1)];if(sc&&sc.v!=null&&sc.v!==''){const k=xaColor(sc)||xaColor(ws['T'+(i+1)]);if(k)colors[i]=k}}
         Y.rows=rows;Y.colors=colors;Y.file=A.name;Y.count=rows.slice(24).filter(r=>r.length>18&&String(r[18]).trim()).length;msg.push('HSNT')}}
     if(Bf&&(sb!==String(Y0.stamp||'').split('-')[1]||force)){fsStat('⟳ Đang đọc '+esc(Bf.name)+'…');
-      const buf=await Bf.file.arrayBuffer();const names=XLSX.read(buf,{type:'array',bookSheets:true}).SheetNames;const pn=names.find(n=>/^nhật ký đổ bt/i.test(n.trim())&&n.includes(BLK))||names.find(n=>/^nhật ký đổ bt/i.test(n.trim()));
+      const buf=await Bf.file.arrayBuffer();const names=XLSX.read(buf,{type:'array',bookSheets:true}).SheetNames;const pn=names.find(n=>/^nhật ký đổ bt/i.test(n.trim())&&n.includes(BLK))||(names.filter(n=>/^nhật ký đổ bt/i.test(n.trim())).length===1&&!names.some(n=>/^nhật ký đổ bt\s*\d/i.test(n.trim()))?names.find(n=>/^nhật ký đổ bt/i.test(n.trim())):null);/* chỉ nhận sheet đúng block – tránh nạp nhầm file vật tư block khác */
+      if(!pn&&names.some(n=>/^nhật ký đổ bt/i.test(n.trim())))setTimeout(()=>toast('⚠ File vật tư đã chọn không có sheet "Nhật ký đổ BT '+BLK+'" – không nạp. Kiểm tra lại thư mục/file đã chọn.'),500);
       if(pn){const wb=XLSX.read(buf,{type:'array',cellDates:true,sheets:[pn]});Y.pours=xlPours(wb.Sheets[pn]);Y.pourFile=Bf.name;msg.push('nhật ký đổ BT ('+Y.pours.length+' lần)')}}
     window.SYNC=Y;XA.last=stamp;applySync();render();if(msg.length)toast('Đã đọc Excel trên ổ Z: '+msg.join(' + '));
     const d=new Date();fsStat(`💾 Đã lưu ổ D ${pad(d.getHours())}:${pad(d.getMinutes())} · Excel ${pad(d.getHours())}:${pad(d.getMinutes())}`)}
@@ -2490,8 +2491,10 @@ async function xlReloadRun(files){if(!window.XLSX){toast('Chưa tải được t
   const msg=t=>ov.innerHTML=`<div class="box"><div class="spin"></div><div>${t}</div></div>`;const Y0=window.SYNC||{};let rows=null,pours=null,fn='',pfn='';
   try{for(const f of files){msg('Đang đọc '+esc(f.name)+'…');await new Promise(r=>setTimeout(r,30));const buf=await f.arrayBuffer();
       const names=XLSX.read(buf,{type:'array',bookSheets:true}).SheetNames;
-      if(names.includes('DATA')){const wb=XLSX.read(buf,{type:'array',cellDates:true,sheets:['DATA']});rows=xlSheetRows(wb.Sheets.DATA).map(r=>{const x=(r||[]).slice(0,39).map(xlCv);while(x.length&&x[x.length-1]==='')x.pop();return x});fn=f.name}
-      const pn=names.find(n=>/^nhật ký đổ bt/i.test(n.trim())&&n.includes(BLK))||names.find(n=>/^nhật ký đổ bt/i.test(n.trim()));if(pn){const wb=XLSX.read(buf,{type:'array',cellDates:true,sheets:[pn]});pours=xlPours(wb.Sheets[pn]);pfn=f.name}}
+      if(names.includes('DATA')&&!f.name.includes(BLK)){setTimeout(()=>toast('⚠ File HSNT "'+f.name+'" không phải của Block '+BLK+' – không nạp.'),500)}
+      else if(names.includes('DATA')){const wb=XLSX.read(buf,{type:'array',cellDates:true,sheets:['DATA']});rows=xlSheetRows(wb.Sheets.DATA).map(r=>{const x=(r||[]).slice(0,39).map(xlCv);while(x.length&&x[x.length-1]==='')x.pop();return x});fn=f.name}
+      const pn=names.find(n=>/^nhật ký đổ bt/i.test(n.trim())&&n.includes(BLK))||(names.filter(n=>/^nhật ký đổ bt/i.test(n.trim())).length===1&&!names.some(n=>/^nhật ký đổ bt\s*\d/i.test(n.trim()))?names.find(n=>/^nhật ký đổ bt/i.test(n.trim())):null);/* chỉ nhận sheet đúng block – tránh nạp nhầm file vật tư block khác */
+      if(!pn&&names.some(n=>/^nhật ký đổ bt/i.test(n.trim())))setTimeout(()=>toast('⚠ File vật tư đã chọn không có sheet "Nhật ký đổ BT '+BLK+'" – không nạp. Kiểm tra lại thư mục/file đã chọn.'),500);if(pn){const wb=XLSX.read(buf,{type:'array',cellDates:true,sheets:[pn]});pours=xlPours(wb.Sheets[pn]);pfn=f.name}}
     if(!rows&&!pours){toast('Không thấy sheet DATA hay sheet Nhật ký đổ BT trong file đã chọn');return}
     let add=0,upd=0,made=0;
     if(rows){const r=importDATA(S,rows,{update:true,status:'approved',colors:{}});add=r.added;upd=r.updated;S.syncInfo=Object.assign({},S.syncInfo||{},{file:fn,at:nowISO(),count:rows.filter((x,i)=>i>=24&&x.length>18&&String(x[18]).trim()).length,manual:true})}
