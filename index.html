@@ -1690,6 +1690,7 @@ function pMakeSBT(m,why){/* tạo hồ sơ "Nghiệm thu sau khi đổ bê tông
 const isTVK=b=>/tháo (dỡ )?ván khuôn/i.test(b.title||'');
 function sameSet(b,m,k){/* cùng số bộ, cùng mã: 1/…/DSHB2/TVK/BBNT thuộc 1/…/DSHB2/BBNT */const t=noTail(m.no);return !!t&&leadNo(b.no)===leadNo(m.no)&&noTail(b.no)===t.replace(/\/BBNT$/,'/'+k+'/BBNT')}
 function tvkOf(m){return S.bbnt.concat(S.pourHold||[]).find(b=>b!==m&&isTVK(b)&&(b.tvkFor===m.id||!b.tvkFor&&sameSet(b,m,'TVK')||!b.tvkFor&&pSim(b.viTri,m.viTri)>=0.99&&dDiff(b.start||b.dueAt,m.start)>=0&&dDiff(b.start||b.dueAt,m.start)<=40&&!hasOwner(b,m,'TVK')))||null}
+function lmFix1(){/* hồ sơ đổ BT tự tạo từ nhật ký mà thiếu biên bản lấy mẫu */if(S.lmFix1)return;S.lmFix1=true;let n=0;S.bbnt.concat(S.pourHold||[]).forEach(b=>{if(!isBT(b)||!/^\d{4}-\d\d-\d\d\|/.test(String(b.fromPour||''))||(b.docs||{}).lm||!['chua','in'].includes(sg(b).st))return;b.docs=Object.assign({},b.docs,{lm:true});if(!b.lmNo)b.lmNo=String(b.no).replace(/\/BBNT$/,'/BBKT');if(!b.lmDate)b.lmDate=String(b.fromPour).slice(0,10)+'T00:00';n++});if(n)save()}
 function hasOwner(b,m,k){/* SBT/TVK đã có biên bản chính cùng số bộ (khác m) thì không gán cho lần đổ khác */return S.bbnt.some(x=>x!==m&&x!==b&&!isSBT(x)&&!isTVK(x)&&sameSet(b,x,k))}
 function tvkTpl(m){/* mẫu tháo ván khuôn: cùng mã trước, rồi cùng loại cấu kiện (VD dầm sàn) */
   const code=pCodeOf(m),kind=pKind(m.viTri);const L=S.bbnt.filter(isTVK).sort((a,b)=>(b.start||'').localeCompare(a.start||''));
@@ -1738,7 +1739,7 @@ function pCreate(P,code){/* tạo bộ hồ sơ cho lần đổ P theo mẫu l�
       r7:t.r7?shiftISO(t.r7,delta):'',r28:t.r28?shiftISO(t.r28,delta):'',sign:{st:'chua'},archived:false,archiveLoc:'',imported:true,fromPour:pKey(P),
       history:[{t:nowISO(),who:'Nhật ký đổ BT',a:'Tạo tự động từ Nhật ký đổ BT (dòng '+P.row+')'}]});
     (b.cls||[]).forEach(c=>{c.no=reNo(fixNo(c.no),n);c.checks=null});
-    if(i===0){b.start=withTime(new Date(P.d+'T00:00'),P.tBD);let e=withTime(new Date((P.d2||P.d)+'T00:00'),P.tKT);if(e&&e<b.start)e=addDays(e,1);b.end=e;b.startNoTime=!P.tBD;b.endNoTime=!P.tKT;b.tLM=P.tBD?String(P.tBD):b.tLM;
+    if(i===0){b.docs=Object.assign({},b.docs,{lm:true});if(!b.lmNo)b.lmNo=String(b.no).replace(/\/BBNT$/,'/BBKT');b.lmDate=P.d+'T00:00';/* lần đổ BT luôn có biên bản lấy mẫu */b.start=withTime(new Date(P.d+'T00:00'),P.tBD);let e=withTime(new Date((P.d2||P.d)+'T00:00'),P.tKT);if(e&&e<b.start)e=addDays(e,1);b.end=e;b.startNoTime=!P.tBD;b.endNoTime=!P.tKT;b.tLM=P.tBD?String(P.tBD):b.tLM;
       if(P.mac)b.mac=String(P.mac);if(P.doSut)b.doSut=String(P.doSut);if(P.klLT!=='')b.klLT=+P.klLT;const kt=P.klTT!==''?+P.klTT:+P.klLT;if(kt)b.klTT=kt;}
     b.sig=Object.assign({},t.sig);{const v=defTV();if(v)b.sig.TVGS=v;else if(P.tvgs)b.sig.TVGS=pPerson(P.tvgs,'TVGS','Giám sát viên','Phê duyệt')}{const g=defGS();if(g)b.sig.NTP=g;else if(P.gs)b.sig.NTP=pPerson(P.gs,'NTP','Cán bộ kỹ thuật','Thực hiện')}
     const pl={id:uid(),taskId:b.taskId,date:b.start,zone:vt,title:`${b.title} ${vt}`.trim()};S.plans.push(pl);b.planId=pl.id;
@@ -2038,7 +2039,7 @@ function printModal(ids){
   const set0=(()=>{const hasB=S.templates.some(t=>tplSetOf(t)==='B');const c=UI.printSet||(S.project||{}).tplSet||'A';return hasB?c:'A'})();const CT=pkcList(L,set0);
   modal(`<h3>In ${L.length} bộ hồ sơ</h3>
    <div class="mut small" style="max-height:110px;overflow:auto;margin-bottom:10px">${L.map(b=>`<div><b>${esc(b.no)}</b> · ${esc(b.viTri)}</div>`).join('')}</div>
-   ${(()=>{const hasB=S.templates.some(t=>tplSetOf(t)==='B');const NM=Object.assign({A:'Coninco',B:'Mẫu 2'},S.tplSetNames||{});let cur=UI.printSet||(S.project||{}).tplSet||'A';if(!hasB)cur='A';return `<div class="sect" style="margin-top:0">Biểu mẫu in</div><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:4px 0 12px">${(S.oneSet?['A']:['A','B']).map(k=>`<label style="display:flex;gap:6px;align-items:center;${k==='B'&&!hasB?'opacity:.5':''}"><input type="radio" name="pset" class="pset" value="${k}" onchange="pkcRedraw(this.value)" ${cur===k?'checked':''} ${k==='B'&&!hasB?'disabled':''}> ${esc(NM[k])}</label>`).join('')}${hasB?'':'<span class="mut small">(chưa có ${esc(NM.B)} – vào <b>Kho biểu mẫu → tab ${esc(NM.B)} → Sao chép từ Mẫu 1</b> để tạo)</span>'}</div>`})()}
+   ${(()=>{const hasB=S.templates.some(t=>tplSetOf(t)==='B');const NM=Object.assign({A:'Coninco',B:'Mẫu 2'},S.tplSetNames||{});let cur=UI.printSet||(S.project||{}).tplSet||'A';if(!hasB)cur='A';return `<div class="sect" style="margin-top:0">Biểu mẫu in</div><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:4px 0 12px">${(S.oneSet?['A']:['A','B']).map(k=>`<label style="display:flex;gap:6px;align-items:center;${k==='B'&&!hasB?'opacity:.5':''}"><input type="radio" name="pset" class="pset" value="${k}" onchange="pkcRedraw(this.value)" ${cur===k?'checked':''} ${k==='B'&&!hasB?'disabled':''}> ${esc(NM[k])}</label>`).join('')}${hasB?'':`<span class="mut small">(chưa có ${esc(NM.B)} – vào <b>Kho biểu mẫu → tab ${esc(NM.B)} → Sao chép từ Mẫu 1</b> để tạo)</span>`}</div>`})()}
    <div class="sect" style="margin-top:0">Chọn phiếu cần in</div>
    ${PK.map(([k,l])=>`<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" class="pk" value="${k}" ${sel[k]&&cnt(k)?'checked':''} ${cnt(k)?'':'disabled'} ${k==='cl'?'data-act="pkCl"':''}> ${l} <span class="mut small">(${cnt(k)} dòng có)</span></label>${k==='cl'&&CT.length?`<div id="pkcBox" style="margin:0 0 6px 26px;padding:6px 10px;border-left:3px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:2px 14px">${pkcHTML(CT,set0,sel)}</div>`:''}`).join('')}
    <p class="mut small" style="margin-top:10px"><b>In ngay</b>: ${window.claude?'tải file PDF, mở file rồi bấm <b>Ctrl+P</b> để chọn máy in':'mở hộp thoại in, chọn máy in rồi bấm In'}. <b>Tải Word</b>: file Word để sửa.</p>
@@ -2192,7 +2193,7 @@ async function xlOrigRun(f){try{if(!window.JSZip)throw new Error('Chưa tải đ
   catch(e){console.error(e);toast('Lỗi: '+e.message)}}
 
 /* =================== Render =================== */
-function render(){try{childOrder(true)}catch(e){}try{bcnAdd()}catch(e){}
+function render(){try{childOrder(true)}catch(e){}try{bcnAdd()}catch(e){}try{lmFix1()}catch(e){}
   const keep={};['formPane','bListPane','prevPane','paperWrap','dwrap'].forEach(id=>{const e=document.getElementById(id);if(e)keep[id]=e.scrollTop});
   const ws=window.scrollY;
   $('#view').innerHTML=(V[UI.view]||V.dashboard)();
