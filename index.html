@@ -1620,7 +1620,7 @@ function pLink(P){/* trả về bbnt chính đã có cho lần đổ P */
   const same=C.filter(b=>ymd(b.start)===P.d);return same.length===1&&bs>0?same[0]:null}
 
 const isSBT=b=>/sau khi đổ bê tông/i.test(b.title||'')&&!/hoàn công|trước khi/i.test(b.title||'');
-function sbtOf(m){return S.bbnt.concat(S.pourHold||[]).find(b=>b!==m&&isSBT(b)&&(b.sbtFor===m.id||!b.sbtFor&&sameSet(b,m,'SBT')||!b.sbtFor&&pSim(b.viTri,m.viTri)>=0.99&&dDiff(b.start||b.dueAt,m.start)>=10))||null}
+function sbtOf(m){return S.bbnt.concat(S.pourHold||[]).find(b=>b!==m&&isSBT(b)&&(b.sbtFor===m.id||!b.sbtFor&&sameSet(b,m,'SBT')||!b.sbtFor&&pSim(b.viTri,m.viTri)>=0.99&&dDiff(b.start||b.dueAt,m.start)>=10&&!hasOwner(b,m,'SBT')))||null}
 function restoreGrp1(){if(S.restoreGrp1)return;S.restoreGrp1=true;const mt=S.tasks.find(x=>x.name==='Ván khuôn, cốt thép và bê tông dầm sàn tầng 1');if(!mt)return;
   const like=(re)=>{const b=S.bbnt.filter(re).sort((a,b)=>(b.start||'').localeCompare(a.start||''))[0];return b?task(b.taskId):null};
   const tv=like(b=>isTVK(b)&&/^dầm sàn/i.test(b.viTri||'')),sb=like(b=>isSBT(b));const add=[];
@@ -1689,7 +1689,8 @@ function pMakeSBT(m,why){/* tạo hồ sơ "Nghiệm thu sau khi đổ bê tông
 
 const isTVK=b=>/tháo (dỡ )?ván khuôn/i.test(b.title||'');
 function sameSet(b,m,k){/* cùng số bộ, cùng mã: 1/…/DSHB2/TVK/BBNT thuộc 1/…/DSHB2/BBNT */const t=noTail(m.no);return !!t&&leadNo(b.no)===leadNo(m.no)&&noTail(b.no)===t.replace(/\/BBNT$/,'/'+k+'/BBNT')}
-function tvkOf(m){return S.bbnt.concat(S.pourHold||[]).find(b=>b!==m&&isTVK(b)&&(b.tvkFor===m.id||!b.tvkFor&&sameSet(b,m,'TVK')||!b.tvkFor&&pSim(b.viTri,m.viTri)>=0.99&&dDiff(b.start||b.dueAt,m.start)>=0&&dDiff(b.start||b.dueAt,m.start)<=40))||null}
+function tvkOf(m){return S.bbnt.concat(S.pourHold||[]).find(b=>b!==m&&isTVK(b)&&(b.tvkFor===m.id||!b.tvkFor&&sameSet(b,m,'TVK')||!b.tvkFor&&pSim(b.viTri,m.viTri)>=0.99&&dDiff(b.start||b.dueAt,m.start)>=0&&dDiff(b.start||b.dueAt,m.start)<=40&&!hasOwner(b,m,'TVK')))||null}
+function hasOwner(b,m,k){/* SBT/TVK đã có biên bản chính cùng số bộ (khác m) thì không gán cho lần đổ khác */return S.bbnt.some(x=>x!==m&&x!==b&&!isSBT(x)&&!isTVK(x)&&sameSet(b,x,k))}
 function tvkTpl(m){/* mẫu tháo ván khuôn: cùng mã trước, rồi cùng loại cấu kiện (VD dầm sàn) */
   const code=pCodeOf(m),kind=pKind(m.viTri);const L=S.bbnt.filter(isTVK).sort((a,b)=>(b.start||'').localeCompare(a.start||''));
   const withMain=b=>{const mm=S.bbnt.find(x=>isBT(x)&&pSim(x.viTri,b.viTri)>=0.99&&dDiff(b.start,x.start)>=0&&dDiff(b.start,x.start)<=40);return mm?{T:b,off:dDiff(b.start,mm.start)}:null};
@@ -1782,7 +1783,7 @@ function applyPours(Y){
   res.forEach(({P,b})=>{if(!b||b.fromPour)return;let ch=false;if(!b.mac&&P.mac){b.mac=String(P.mac);ch=true}if(!b.doSut&&P.doSut){b.doSut=String(P.doSut);ch=true}if(b.klTT===''&&(P.klTT!==''||P.klLT!=='')){b.klTT=P.klTT!==''?+P.klTT:+P.klLT;ch=true}if(ch)changed=true});
   {/* lần đổ mới đã có biên bản trong DATA (nạp từ Excel HSNT) mà thiếu tháo VK / sau khi đổ BT: tự tạo vào hàng chờ, mỗi lần đổ một lần */
     const K=S.pourKids2=S.pourKids2||{};/* bản 2: tạo cả tháo VK khi biên bản có checklist ván khuôn */
-    res.forEach(({P,b})=>{if(!b||b.fromPour||P.d<=S.pourSince||K[pKey(P)]||(S.sbtSkip||{})[b.id]||sg(b).st==='x')return;K[pKey(P)]=1;
+    res.forEach(({P,b})=>{if(!b||b.fromPour||P.d<S.pourSince||/* lần đổ cùng ngày mốc cũng được kiểm */K[pKey(P)]||(S.sbtSkip||{})[b.id]||sg(b).st==='x')return;K[pKey(P)]=1;
       try{const cd=pCodeOf(b);if((S.bbnt.some(x=>isTVK(x)&&pCodeOf(x)===cd)||(b.cls||[]).some(c=>c.tpl==='CL_VANKHUON'))&&!tvkOf(b)){const t=pMakeTVK(b,'Tự tạo từ nhật ký đổ BT');if(t){pHoldNew(t);made++;madeNos.push(t.no)}}
         if(!sbtOf(b)){const x=pMakeSBT(b,'Tự tạo từ nhật ký đổ BT');if(x){pHoldNew(x);made++;madeNos.push(x.no)}}}catch(e){console.error(e)}changed=true})}
   S.pourInfo={file:Y.pourFile||'',n:PS.length,at:Y.at};
