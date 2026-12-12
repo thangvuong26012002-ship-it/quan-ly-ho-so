@@ -1412,10 +1412,12 @@ function pMakeTVK(m,why){if(!m||tvkOf(m))return null;const r=tvkTpl(m);if(!r)ret
   const pl={id:uid(),taskId:b.taskId,date:b.start,zone:b.viTri,title:`${b.title} ${b.viTri}`.trim()};S.plans.push(pl);b.planId=pl.id;blankComp(b);S.bbnt.push(b);return b}
 function dst1Fix(){if(S.dst1Fix)return;S.dst1Fix=true;const m=S.bbnt.find(b=>/^1\/NOQ\/CEN\/KC\/4\.5\/DST1\/BBNT$/.test(b.no));if(!m){return}
   const a=pMakeTVK(m,'Bổ sung tháo ván khuôn dầm sàn tầng 1'),c=pMakeSBT(m,'Bổ sung hồ sơ sau khi đổ bê tông dầm sàn tầng 1');if(a||c)save()}
-function defGS(){/* giám sát (NTP) mặc định cho hồ sơ tạo từ nhật ký đổ BT */const nm=S.defGS||'Nguyễn Hữu Vĩ';const p=S.people.find(x=>x.name===nm&&x.org==='NTP')||S.people.find(x=>x.name===nm);return p?p.id:''}
+function defGS(){/* giám sát (NTP) mặc định cho hồ sơ tạo từ nhật ký đổ BT */const nm=S.defGS||({'4.5':'Nguyễn Hữu Vĩ','4.6':'Lê Trọng Khôi Nguyên'})[BLK]||'Nguyễn Hữu Vĩ';const p=S.people.find(x=>x.name===nm&&x.org==='NTP')||S.people.find(x=>x.name===nm);return p?p.id:''}
 function defTV(){/* tư vấn giám sát mặc định */const nm=S.defTV||'Lý Văn Hải';const p=S.people.find(x=>x.name===nm&&x.org==='TVGS')||S.people.find(x=>x.name===nm);return p?p.id:''}
 function tvFix1(){if(S.tvFix1)return;S.tvFix1=true;const v=defTV();if(!v)return;const pk=b=>/^\d{4}-\d\d-\d\d\|/.test(String(b.fromPour||''));let n=0;
   S.bbnt.concat(S.pourHold||[]).forEach(b=>{if(pk(b)&&sg(b).st==='chua'&&b.sig&&b.sig.TVGS!==v){b.sig.TVGS=v;n++}});if(n)save()}
+function gsFix2(){/* 4.6: hồ sơ tự tạo chưa ký bị gán nhầm Nguyễn Hữu Vĩ (người của 4.5) → giám sát mặc định của block */if(S.gsFix2)return;S.gsFix2=true;const g=defGS();const w=S.people.find(x=>x.name==='Nguyễn Hữu Vĩ'&&x.org==='NTP');if(!g||!w||g===w.id)return;let n=0;
+  S.bbnt.concat(S.pourHold||[]).forEach(b=>{if(b.fromPour&&['chua','in'].includes(sg(b).st)&&b.sig&&b.sig.NTP===w.id){b.sig.NTP=g;n++}});if(n)save()}
 function gsFix1(){if(S.gsFix1)return;S.gsFix1=true;const g=defGS();if(!g)return;const pk=b=>/^\d{4}-\d\d-\d\d\|/.test(String(b.fromPour||''));let n=0;
   S.bbnt.concat(S.pourHold||[]).forEach(b=>{if(pk(b)&&sg(b).st==='chua'&&b.sig&&b.sig.NTP!==g){b.sig.NTP=g;n++}});if(n)save()}
 function pCreate(P,code){/* tạo bộ hồ sơ cho lần đổ P theo mẫu lần đổ gần nhất cùng mã */
@@ -1893,7 +1895,7 @@ async function xlOrigRun(f){try{if(!window.JSZip)throw new Error('Chưa tải đ
   catch(e){console.error(e);toast('Lỗi: '+e.message)}}
 
 /* =================== Render =================== */
-function render(){try{childOrder(true)}catch(e){}try{bcnAdd()}catch(e){}try{lmFix1()}catch(e){}
+function render(){try{childOrder(true)}catch(e){}try{bcnAdd()}catch(e){}try{lmFix1()}catch(e){}try{gsFix2()}catch(e){}
   const keep={};['formPane','bListPane','prevPane','paperWrap','dwrap'].forEach(id=>{const e=document.getElementById(id);if(e)keep[id]=e.scrollTop});
   const ws=window.scrollY;
   $('#view').innerHTML=(V[UI.view]||V.dashboard)();
