@@ -1437,15 +1437,7 @@ function dmOrder(){/* thứ tự đúng như sheet DATA trong Excel; hồ sơ ap
   S.bbnt.forEach(b=>{const k=M[nz(b.no)+'|'+nz(b.viTri)];if(k!=null){pos.set(b.id,k);tMax[b.taskId]=Math.max(tMax[b.taskId]??-1,k)}});
   S.bbnt.forEach((b,i)=>{if(!pos.has(b.id)){const m=b.sbtFor||b.tvkFor;const base=tMax[b.taskId]!=null?tMax[b.taskId]:(m&&pos.has(m)?pos.get(m):1e6+(ti.get(b.taskId)||0)*1000);pos.set(b.id,base+0.001*(i+1))}});
   return pos}
-function dmCand(p){if(p.ids){const I=new Set(p.ids);return S.bbnt.filter(b=>I.has(b.id))}const T=new Set(p.tasks||[]);return S.bbnt.filter(b=>T.has(b.taskId)&&(!p.onlySigned||sg(b).st==='ky'))}
-function freezeFix1(){/* kỳ đã chốt: đóng băng danh sách hồ sơ (p.ids) để hồ sơ mới của cùng công tác không bị tính nhầm vào kỳ cũ */
-  if(S.freezeFix1)return;S.freezeFix1=true;const fix={'gec4e5fg15':'2026-11-20'};let prev='',ch=0;const n=S.payments.length;
-  S.payments.forEach((p,i)=>{payDef(p);if(p.status!=='approved'||p.ids)return;let R=dmRecs(p);
-    if(BLK==='4.5'&&i<n-1){const D=[...new Set(R.map(b=>(b.start||b.created||'').slice(0,10)).filter(Boolean))].sort();let cut=fix[p.id]||'';
-      if(!cut){cut=D[D.length-1]||'';for(let k=0;k<D.length-1;k++){if(D[k]<prev)continue;if(dDiff(D[k+1],D[k])>30){cut=D[k];break}}}
-      if(cut){R=R.filter(b=>(b.start||b.created||'').slice(0,10)<=cut);prev=cut}}
-    else if(BLK!=='4.5'&&/\(Đợt/.test(p.name||'')){R=R.filter(b=>!((b.created||'')>'2026-12-10T17'||(b.start||'').slice(0,10)>'2026-12-10'))}
-    p.ids=R.map(b=>b.id);ch++});if(ch)save()}
+function dmCand(p){const T=new Set(p.tasks||[]);return S.bbnt.filter(b=>T.has(b.taskId)&&(!p.onlySigned||sg(b).st==='ky'))}
 function dmUsedBefore(p){/* hồ sơ đã đưa vào các kỳ trước (theo thứ tự kỳ): id -> tên kỳ */
   const used=new Map();for(const q of S.payments){if(q===p)break;payDef(q);const ex=new Set(q.excl||[]);dmCand(q).forEach(b=>{if(!used.has(b.id)&&!ex.has(b.id))used.set(b.id,q.name)})}return used}
 let _sbtC=null;function sbtOfC(m){if(!_sbtC){_sbtC=new Map();setTimeout(()=>{_sbtC=null})}if(!_sbtC.has(m.id))_sbtC.set(m.id,sbtOf(m));return _sbtC.get(m.id)}
@@ -2203,7 +2195,7 @@ async function xlOrigRun(f){try{if(!window.JSZip)throw new Error('Chưa tải đ
   catch(e){console.error(e);toast('Lỗi: '+e.message)}}
 
 /* =================== Render =================== */
-function render(){try{childOrder(true)}catch(e){}try{bcnAdd()}catch(e){}try{lmFix1()}catch(e){}try{gsFix2()}catch(e){}try{freezeFix1()}catch(e){}
+function render(){try{childOrder(true)}catch(e){}try{bcnAdd()}catch(e){}try{lmFix1()}catch(e){}try{gsFix2()}catch(e){}
   const keep={};['formPane','bListPane','prevPane','paperWrap','dwrap'].forEach(id=>{const e=document.getElementById(id);if(e)keep[id]=e.scrollTop});
   const ws=window.scrollY;
   $('#view').innerHTML=(V[UI.view]||V.dashboard)();
@@ -2343,12 +2335,12 @@ const ACT={
     const sp=dmSbtPrev(p),used=dmUsedBefore(p);const T=new Set();S.bbnt.forEach(b=>{if(sp.has(b.id)&&!used.has(b.id))T.add(b.taskId)});
     if(T.size){p.tasks=[...T];p.excl=S.bbnt.filter(b=>T.has(b.taskId)&&!used.has(b.id)&&!sp.has(b.id)).map(b=>b.id)}
     save();render();payTaskModal(p.id)},
-  payOk(id){const p=S.payments.find(x=>x.id===id);if(!p)return;p.status='approved';p.ids=dmRecs(p).map(b=>b.id);save();render();toast('Đã chốt '+p.name)},
+  payOk(id){const p=S.payments.find(x=>x.id===id);if(!p)return;p.status='approved';save();render();toast('Đã chốt '+p.name)},
   payTasks(id){payTaskModal(id)},
   ptAll(){document.querySelectorAll('#ptList .ptRow').forEach(r=>{if(r.style.display!=='none')r.querySelector('.ptk').checked=true})},
   ptNone(){document.querySelectorAll('#ptList .ptRow').forEach(r=>{if(r.style.display!=='none')r.querySelector('.ptk').checked=false})},
   ptOk(id){const p=S.payments.find(x=>x.id===id);if(!p)return;p.tasks=[...document.querySelectorAll('#ptList .ptk:checked')].map(x=>x.value);closeModal();save();render()},
-  payUnlock(id){const p=S.payments.find(x=>x.id===id);if(!p)return;delete p.status;delete p.ids;save();render()},
+  payUnlock(id){const p=S.payments.find(x=>x.id===id);if(!p)return;delete p.status;save();render()},
   blkSwitch(){const u=new URL(location.href);u.searchParams.delete('block');u.hash='';location.href=u.toString()},
   payFold(id){PAYOPEN.has(id)?PAYOPEN.delete(id):PAYOPEN.add(id);try{localStorage.setItem('hsnt_payopen',JSON.stringify([...PAYOPEN]))}catch(e){}render()},
   payTn(id,el){const p=S.payments.find(x=>x.id===id);if(!p)return;p.tnFull=!!el.checked;save();render()},
