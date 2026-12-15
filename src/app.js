@@ -981,8 +981,9 @@ function docCLB(b,ci){/* biên bản kiểm tra BQLDA: 1 biên bản gồm cốt
   const title=T0.title||T0.name;
   const no=(L[0].c.no)||'';const LT='ABCDEFGHIJ';const R=[];const est=(t,w)=>Math.max(1,Math.ceil(String(t||'').length/w));
   let si=-1,ls=null,inc=0;(T0.groups||[]).forEach(g=>{if(g.s&&g.s!==ls){ls=g.s;si++;R.push([16,`<tr><td style="${BQ_TD};text-align:center;font-weight:bold">${LT[si]}</td><td style="${BQ_TD};font-weight:bold" colspan="7">${esc(g.s)}</td></tr>`])}
-    if(g.g)R.push([16,`<tr><td style="${BQ_TD};text-align:center;font-weight:bold">${esc(g.n||'')}</td><td style="${BQ_TD};font-weight:bold" colspan="7">${esc(g.g)}</td></tr>`]);
-    (g.items||[]).forEach((it,ii)=>{inc++;R.push([4+13*Math.max(est(it[0],40),est(it[1],12)),`<tr><td style="${BQ_TD};text-align:center">${T0.itemNo?(T0.itemNoCont?inc:ii+1):''}</td><td style="${BQ_TD}">${esc(it[0])}</td><td style="${BQ_TD};text-align:center">${esc(it[1]||'')}</td><td style="${BQ_TD};text-align:center">${esc(it[2]||'')}</td><td style="${BQ_TD}"></td><td style="${BQ_TD};text-align:center;font-size:12pt">${box(!blank)}</td><td style="${BQ_TD};text-align:center;font-size:12pt">${box(false)}</td><td style="${BQ_TD}"></td></tr>`])})});
+    const gh=g.g?`<tr><td style="${BQ_TD};text-align:center;font-weight:bold">${esc(g.n||'')}</td><td style="${BQ_TD};font-weight:bold" colspan="7">${esc(g.g)}</td></tr>`:'';const ghC=g.g?`<tr><td style="${BQ_TD};text-align:center;font-weight:bold">${esc(g.n||'')}</td><td style="${BQ_TD};font-weight:bold" colspan="7">${esc(g.g)} (tiếp theo)</td></tr>`:'';
+    if(g.g)R.push([16,gh,'g']);
+    (g.items||[]).forEach((it,ii)=>{inc++;R.push([4+13*Math.max(est(it[0],40),est(it[1],12)),`<tr><td style="${BQ_TD};text-align:center">${T0.itemNo?(T0.itemNoCont?inc:ii+1):''}</td><td style="${BQ_TD}">${esc(it[0])}</td><td style="${BQ_TD};text-align:center">${esc(it[1]||'')}</td><td style="${BQ_TD};text-align:center">${esc(it[2]||'')}</td><td style="${BQ_TD}"></td><td style="${BQ_TD};text-align:center;font-size:12pt">${box(!blank)}</td><td style="${BQ_TD};text-align:center;font-size:12pt">${box(false)}</td><td style="${BQ_TD}"></td></tr>`,'i',ghC])})});
   const tc=s=>`<td style="${BQ_TD}">${s}</td>`;
   const HEAD=`<div style="line-height:1.2;font-size:11pt">
   <table style="width:100%;border-collapse:collapse"><tr><td style="${BQ_TD};font-weight:bold;font-size:15pt;text-align:center;width:66%;padding:6px">${esc(title)}</td><td style="${BQ_TD};vertical-align:top;padding:4px 6px"><div style="font-weight:bold;font-size:10pt">BIÊN BẢN SỐ:</div><div style="font-weight:bold;font-size:11.5pt">${esc(no)}</div></td></tr>
@@ -1003,7 +1004,7 @@ function docCLB(b,ci){/* biên bản kiểm tra BQLDA: 1 biên bản gồm cốt
    <tr>${['Lần kiểm tra','Đạt hay không đạt','Những hạng mục không đạt','Ghi chú'].map(x=>`<td style="${BQ_TD};text-align:center;font-weight:bold">${x}</td>`).join('')}</tr>
    ${[1,2,3].map(n=>`<tr>${tc(`<div style="text-align:center">${n}</div>`)}${tc(n===1&&!blank?'<div style="text-align:center">Đạt</div>':'')}${tc('')}${tc('')}</tr>`).join('')}</table>
   ${bqSign(b)}`;
-  const LIM=[520,740];const pages=[];let cur=[],h=0;R.forEach(([rh,html])=>{const lim=LIM[pages.length?1:0];if(h+rh>lim&&cur.length){pages.push(cur);cur=[];h=0}cur.push(html);h+=rh});
+  const LIM=[520,740];const pages=[];let cur=[],h=0,lastK='';R.forEach(([rh,html,k,cont])=>{const lim=LIM[pages.length?1:0];if(h+rh>lim&&cur.length){/* nhóm không bị tách mất tiêu đề: tiêu đề nhóm cuối trang chuyển sang trang sau; mục tiếp theo của nhóm có dòng "(tiếp theo)" */let carry=null;if(lastK==='g'){carry=cur.pop()}pages.push(cur);cur=[];h=0;if(carry){cur.push(carry);h+=16}else if(k==='i'&&cont){cur.push(cont);h+=16}}cur.push(html);h+=rh;lastK=k});
   if(cur.length&&h+200>LIM[pages.length?1:0]){pages.push(cur);cur=[]}pages.push(cur);
   const pg=pages.map((p,k)=>(k===0?HEAD:'<div style="line-height:1.2;font-size:11pt">')+(p.length?TH+p.join('')+'</table>':'')+(k===pages.length-1?END:'')+'</div>');
   return pg.join('<!--PAGE-->')}
