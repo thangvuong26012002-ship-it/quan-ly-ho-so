@@ -1508,7 +1508,7 @@ function applyPours(Y){
   res.forEach(({P,b})=>{if(!b||b.fromPour)return;let ch=false;if(!b.mac&&P.mac){b.mac=String(P.mac);ch=true}if(!b.doSut&&P.doSut){b.doSut=String(P.doSut);ch=true}if(b.klTT===''&&(P.klTT!==''||P.klLT!=='')){b.klTT=P.klTT!==''?+P.klTT:+P.klLT;ch=true}if(ch)changed=true});
   {/* lần đổ mới đã có biên bản trong DATA (nạp từ Excel HSNT) mà thiếu tháo VK / sau khi đổ BT: tự tạo vào hàng chờ, mỗi lần đổ một lần */
     const K=S.pourKids2=S.pourKids2||{};/* bản 2: tạo cả tháo VK khi biên bản có checklist ván khuôn */
-    res.forEach(({P,b})=>{if(!b||b.fromPour||P.d<S.pourSince||/* lần đổ cùng ngày mốc cũng được kiểm */K[pKey(P)]||(S.sbtSkip||{})[b.id]||sg(b).st==='x')return;K[pKey(P)]=1;
+    res.forEach(({P,b})=>{if(!b||(b.fromPour&&!S.bbnt.includes(b))/* hồ sơ tự tạo đã đưa vào DATA cũng được kiểm thiếu SBT/TVK */||P.d<S.pourSince||/* lần đổ cùng ngày mốc cũng được kiểm */K[pKey(P)]||(S.sbtSkip||{})[b.id]||sg(b).st==='x')return;K[pKey(P)]=1;
       try{const cd=pCodeOf(b);if((S.bbnt.some(x=>isTVK(x)&&pCodeOf(x)===cd)||(b.cls||[]).some(c=>c.tpl==='CL_VANKHUON'))&&!tvkOf(b)){const t=pMakeTVK(b,'Tự tạo từ nhật ký đổ BT');if(t){pHoldNew(t);made++;madeNos.push(t.no)}}
         if(!sbtOf(b)){const x=pMakeSBT(b,'Tự tạo từ nhật ký đổ BT');if(x){pHoldNew(x);made++;madeNos.push(x.no)}}}catch(e){console.error(e)}changed=true})}
   S.pourInfo={file:Y.pourFile||'',n:PS.length,at:Y.at};
