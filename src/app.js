@@ -1225,7 +1225,7 @@ V.payment=()=>{
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px">${f('duAn','Dự án',3)}${f('diaDiem','Địa điểm',2)}${f('goiThau','Gói thầu',2)}${f('contract','Theo hợp đồng',1.5)}</div>
     <div class="toolbar" style="margin:0 0 10px;flex-wrap:wrap"><button class="btn p sm" data-act="dmPrint" data-id="${p.id}">🖨 In danh mục</button><button class="btn sm" data-act="dmWord" data-id="${p.id}">${ic('word',14)} Tải Word</button><button class="btn sm" data-act="dmXlsx" data-id="${p.id}">Tải Excel</button>
      <span class="chip c-blue">${R.length} bộ hồ sơ</span><span class="chip c-green">${nKy} đã ký</span>${nCh?`<span class="chip c-amber">${nCh} chưa ký</span>`:''}${ex.size?`<span class="chip c-gray">${ex.size} bỏ ra</span>`:''}${(()=>{const u=dmUsedBefore(p);const h=dmCand(p).filter(b=>u.has(b.id)).length;return h?`<span class="chip c-gray">${h} bộ đã thanh toán kỳ trước</span>`:''})()}</div>
-    <div class="tbox" style="max-height:460px;overflow:auto"><table class="t"><tr><th style="width:34px"></th><th style="width:44px">STT</th><th>Nội dung hồ sơ nghiệm thu</th><th>Số biên bản nghiệm thu</th><th>Ngày NT</th><th>Tình trạng ký</th></tr>
+    <div class="tbox" data-sk="pay-${p.id}" style="max-height:460px;overflow:auto"><table class="t"><tr><th style="width:34px"></th><th style="width:44px">STT</th><th>Nội dung hồ sơ nghiệm thu</th><th>Số biên bản nghiệm thu</th><th>Ngày NT</th><th>Tình trạng ký</th></tr>
     ${(()=>{let n=0;const u=dmUsedBefore(p);return dmCand(p).sort(dmSorter(p)).map(b=>{const paid=u.get(b.id);const off=!!paid||ex.has(b.id);if(!off)n++;return `<tr style="${off?'opacity:.5':''}"><td><input type="checkbox" data-act="payTog" data-id="${p.id}:${b.id}" ${off?'':'checked'} ${dis||paid?'disabled':''} title="${paid?'Đã thanh toán ở '+esc(paid):'Đưa vào / bỏ khỏi danh mục'}"></td><td>${off?'':n}</td><td>${esc(b.title||'')} <span class="mut">${esc(b.viTri||'')}</span>${paid?` <span class="chip c-gray">Đã TT · ${esc(paid)}</span>`:''}</td><td><a href="#" data-act="open" data-id="${b.id}">${esc(b.no)}</a></td><td>${dd2(b.start||b.pycDate)}</td><td>${sgChip(b)}</td></tr>`}).join('')})()||'<tr><td colspan="6" class="empty">Chưa chọn công tác – bấm “Chọn công tác”</td></tr>'}
     </table></div></div>`}).join('')||'<div class="card empty">Chưa có kỳ thanh toán – bấm “Thêm kỳ”.</div>'}`;
 };
@@ -1916,7 +1916,7 @@ async function xlOrigRun(f){try{if(!window.JSZip)throw new Error('Chưa tải đ
   catch(e){console.error(e);toast('Lỗi: '+e.message)}}
 
 /* =================== Render =================== */
-function render(){try{childOrder(true)}catch(e){}try{bcnAdd()}catch(e){}try{lmFix1()}catch(e){}try{gsFix2()}catch(e){}
+function render(){{/* giữ vị trí cuộn của các bảng (VD danh sách hồ sơ trong kỳ thanh toán) khi vẽ lại */const sk={};document.querySelectorAll('[data-sk]').forEach(e=>{sk[e.dataset.sk]=e.scrollTop});Promise.resolve().then(()=>{document.querySelectorAll('[data-sk]').forEach(e=>{if(sk[e.dataset.sk])e.scrollTop=sk[e.dataset.sk]})})}try{childOrder(true)}catch(e){}try{bcnAdd()}catch(e){}try{lmFix1()}catch(e){}try{gsFix2()}catch(e){}
   const keep={};['formPane','bListPane','prevPane','paperWrap','dwrap'].forEach(id=>{const e=document.getElementById(id);if(e)keep[id]=e.scrollTop});
   const ws=window.scrollY;
   $('#view').innerHTML=(V[UI.view]||V.dashboard)();
