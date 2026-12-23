@@ -1456,11 +1456,11 @@ function dmOrder(){/* thứ tự đúng như sheet DATA trong Excel; hồ sơ ap
   S.bbnt.forEach(b=>{const k=M[nz(b.no)+'|'+nz(b.viTri)];if(k!=null){pos.set(b.id,k);tMax[b.taskId]=Math.max(tMax[b.taskId]??-1,k)}});
   S.bbnt.forEach((b,i)=>{if(!pos.has(b.id)){const m=b.sbtFor||b.tvkFor;const base=tMax[b.taskId]!=null?tMax[b.taskId]:(m&&pos.has(m)?pos.get(m):1e6+(ti.get(b.taskId)||0)*1000);pos.set(b.id,base+0.001*(i+1))}});
   return pos}
-function dmCand(p){const T=new Set(p.tasks||[]);const ok=p.status==='approved'&&p.okAt||'';/* kỳ đã chốt: hồ sơ tạo/nghiệm thu sau ngày chốt không bị tính vào kỳ đó */
-  return S.bbnt.filter(b=>T.has(b.taskId)&&(!p.onlySigned||sg(b).st==='ky')&&(!ok||!((b.created||'')>ok||(b.start||'').slice(0,10)>ok.slice(0,10))))}
-function okAtFix1(){/* các kỳ đã chốt trước đây: lấy mốc chốt = hôm nay (danh sách hiện tại giữ nguyên, chỉ chặn hồ sơ mới về sau) */if(S.okAtFix1)return;S.okAtFix1=true;const t=nowISO();let n=0;(S.payments||[]).forEach(p=>{if(p.status==='approved'&&!p.okAt){p.okAt=t;n++}});if(n)save()}
+function dmCand(p){const T=new Set(p.tasks||[]);return S.bbnt.filter(b=>T.has(b.taskId)&&(!p.onlySigned||sg(b).st==='ky'))}
+function dmEx(p){/* hồ sơ KHÔNG thuộc kỳ: bị bỏ tick, hoặc hồ sơ mới chưa được người dùng tự đưa vào kỳ (p.seen) */const ex=new Set(p.excl||[]);if(p.seen){const sn=new Set(p.seen);dmCand(p).forEach(b=>{if(!sn.has(b.id))ex.add(b.id)})}return ex}
+function seenFix1(){/* chốt hiện trạng: hồ sơ đang có trong mỗi kỳ giữ nguyên; hồ sơ mới về sau không tự vào kỳ nào */if(S.seenFix1)return;S.seenFix1=true;(S.payments||[]).forEach(p=>{payDef(p);if(!p.seen)p.seen=dmCand(p).map(b=>b.id)});save()}
 function dmUsedBefore(p){/* hồ sơ đã đưa vào các kỳ trước (theo thứ tự kỳ): id -> tên kỳ */
-  const used=new Map();for(const q of S.payments){if(q===p)break;payDef(q);const ex=new Set(q.excl||[]);dmCand(q).forEach(b=>{if(!used.has(b.id)&&!ex.has(b.id))used.set(b.id,q.name)})}return used}
+  const used=new Map();for(const q of S.payments){if(q===p)break;payDef(q);const ex=dmEx(q);dmCand(q).forEach(b=>{if(!used.has(b.id)&&!ex.has(b.id))used.set(b.id,q.name)})}return used}
 let _sbtC=null;function sbtOfC(m){if(!_sbtC){_sbtC=new Map();setTimeout(()=>{_sbtC=null})}if(!_sbtC.has(m.id))_sbtC.set(m.id,sbtOf(m));return _sbtC.get(m.id)}
 const isPourCT=b=>/cốt thép/i.test(b.title||'')&&/đổ bê tông/i.test(b.title||'')&&!/lót/i.test(b.title||'')&&!isSBT(b);
 function dmSbtPrev(p){/* hồ sơ sau khi đổ BT của các bộ nghiệm thu ván khuôn, cốt thép và đổ bê tông đã thanh toán ở KỲ LIỀN TRƯỚC: id SBT -> vị trí lần đổ trong kỳ đó */
@@ -1480,7 +1480,7 @@ function payTaskModal(pid){const p=S.payments.find(x=>x.id===pid);if(!p)return;p
    <div id="ptList" style="max-height:58vh;overflow:auto;border:1px solid var(--line);border-radius:8px">${L.map(x=>`<label class="ptRow" data-q="${esc((x.t.name+' '+(x.t.code||'')).toLowerCase())}" style="display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-bottom:1px solid var(--line);cursor:pointer"><input type="checkbox" class="ptk" value="${x.t.id}" ${sel.has(x.t.id)?'checked':''} style="margin-top:3px"><span style="flex:1"><b style="font-weight:600">${esc(x.t.name)}</b><span class="mut small"> · ${x.n} bộ, ${x.ky} đã ký${other[x.t.id]?` · <span style="color:var(--amber)">đã có ở ${esc(other[x.t.id].join(', '))}</span>`:''}</span></span></label>`).join('')||'<div class="empty">Chưa có công tác</div>'}</div>
    <div class="acts"><button class="btn" data-act="mClose">Hủy</button><button class="btn p" data-act="ptOk" data-id="${p.id}">Xong</button></div>`;
   $('#modalBg').classList.add('on');const q=$('#ptq');q.oninput=()=>{const v=q.value.toLowerCase().trim();document.querySelectorAll('#ptList .ptRow').forEach(r=>r.style.display=!v||r.dataset.q.includes(v)?'':'none')};q.focus()}
-function dmRecs(p){const ex=new Set(p.excl||[]);return dmAll(p).filter(b=>!ex.has(b.id))}
+function dmRecs(p){const ex=dmEx(p);return dmAll(p).filter(b=>!ex.has(b.id))}
 const DMB='border:1px solid #000;padding:2px 4px;vertical-align:middle';
 function dmHasTN(b){return !!(b.docs&&b.docs.lm)||!!b.lmNo}
 function dmRows(b,p){const rows=[['Phiếu yêu cầu nghiệm thu',b.pycNo,b.pycDate],['Biên bản nghiệm thu công việc xây dựng',b.no,b.start],['Checklist công việc nghiệm thu',(b.cls&&b.cls[0]||{}).no||'',b.clDate]];
@@ -1509,7 +1509,7 @@ function dmName(p){return ('Danh_muc_HSCL_'+String(p.name||'ky')).replace(/[\\\/
 const PAYOPEN=new Set((()=>{try{return JSON.parse(localStorage.getItem('hsnt_payopen')||'[]')}catch(e){return[]}})());
 V.payment=()=>{
   return `<div class="head"><div><h1>Hồ sơ thanh toán</h1></div><button class="btn p" data-act="addPay">${ic('plus',16)} Thêm kỳ</button></div>
-  ${S.payments.slice().reverse().map(p=>{payDef(p);const all=dmAll(p),ex=new Set(p.excl),R=all.filter(b=>!ex.has(b.id));const lock=p.status==='approved';
+  ${S.payments.slice().reverse().map(p=>{payDef(p);const all=dmAll(p),ex=dmEx(p),R=all.filter(b=>!ex.has(b.id));const lock=p.status==='approved';
     const nKy=R.filter(b=>sg(b).st==='ky').length,nCh=R.length-nKy;const dis=lock?'disabled':'';
     const f=(k,l,w)=>`<label class="small" style="display:flex;flex-direction:column;gap:2px;${w?'flex:'+w:''}">${l}<input class="in" data-bind="row:payments:${p.id}:${k}" value="${esc(p[k]||'')}" ${dis}></label>`;
     const open=PAYOPEN.has(p.id);
@@ -2355,18 +2355,19 @@ const ACT={
     S.payments.push(p);PAYOPEN.add(p.id);
     const sp=dmSbtPrev(p),used=dmUsedBefore(p);const T=new Set();S.bbnt.forEach(b=>{if(sp.has(b.id)&&!used.has(b.id))T.add(b.taskId)});
     if(T.size){p.tasks=[...T];p.excl=S.bbnt.filter(b=>T.has(b.taskId)&&!used.has(b.id)&&!sp.has(b.id)).map(b=>b.id)}
+    p.seen=dmCand(p).map(b=>b.id);
     save();render();payTaskModal(p.id)},
   payOk(id){const p=S.payments.find(x=>x.id===id);if(!p)return;p.status='approved';p.okAt=nowISO();save();render();toast('Đã chốt '+p.name)},
   payTasks(id){payTaskModal(id)},
   ptAll(){document.querySelectorAll('#ptList .ptRow').forEach(r=>{if(r.style.display!=='none')r.querySelector('.ptk').checked=true})},
   ptNone(){document.querySelectorAll('#ptList .ptRow').forEach(r=>{if(r.style.display!=='none')r.querySelector('.ptk').checked=false})},
-  ptOk(id){const p=S.payments.find(x=>x.id===id);if(!p)return;p.tasks=[...document.querySelectorAll('#ptList .ptk:checked')].map(x=>x.value);closeModal();save();render()},
+  ptOk(id){const p=S.payments.find(x=>x.id===id);if(!p)return;const old=new Set(p.tasks||[]);p.tasks=[...document.querySelectorAll('#ptList .ptk:checked')].map(x=>x.value);if(p.seen){const sn=new Set(p.seen);S.bbnt.forEach(b=>{if(!old.has(b.taskId)&&p.tasks.includes(b.taskId)&&!sn.has(b.id))p.seen.push(b.id)})}/* chọn công tác mới = tự đưa hồ sơ hiện có của công tác đó vào kỳ */closeModal();save();render()},
   payUnlock(id){const p=S.payments.find(x=>x.id===id);if(!p)return;delete p.status;save();render()},
   blkSwitch(){const u=new URL(location.href);u.searchParams.delete('block');u.hash='';location.href=u.toString()},
   payFold(id){PAYOPEN.has(id)?PAYOPEN.delete(id):PAYOPEN.add(id);try{localStorage.setItem('hsnt_payopen',JSON.stringify([...PAYOPEN]))}catch(e){}render()},
   payTn(id,el){const p=S.payments.find(x=>x.id===id);if(!p)return;p.tnFull=!!el.checked;save();render()},
   payOnly(id,el){const p=S.payments.find(x=>x.id===id);if(!p)return;p.onlySigned=!!el.checked;save();render()},
-  payTog(id,el){const[pid,bid]=id.split(':');const p=S.payments.find(x=>x.id===pid);if(!p)return;payDef(p);p.excl=p.excl.filter(x=>x!==bid);if(!el.checked)p.excl.push(bid);save();render()},
+  payTog(id,el){const[pid,bid]=id.split(':');const p=S.payments.find(x=>x.id===pid);if(!p)return;payDef(p);if(p.seen&&!p.seen.includes(bid))p.seen.push(bid);p.excl=p.excl.filter(x=>x!==bid);if(!el.checked)p.excl.push(bid);save();render()},
   dmPrint(id){const p=S.payments.find(x=>x.id===id);if(!p)return;const R=dmRecs(payDef(p));if(!R.length){toast('Kỳ này chưa có hồ sơ');return}printPages(dmPages(p),dmName(p),{fill:false})},
   async dmWord(id){const p=S.payments.find(x=>x.id===id);if(!p)return;const R=dmRecs(payDef(p));if(!R.length){toast('Kỳ này chưa có hồ sơ');return}
     const html=dmTable(dmTitle(p)+DMHEAD+R.map((b,i)=>dmBlock(b,i+1,p)).join(''));if(!window.JSZip){saveFile(dmName(p)+'.html','<meta charset="utf-8">'+html);return}saveFile(dmName(p)+'.docx',await makeDocx(html))},
@@ -2604,7 +2605,7 @@ function taskFix(){/* hồ sơ trỏ tới công tác đã mất: gắn lại c�
     if(!t){const like=S.tasks.find(x=>x.congTac===b.title)||{};const ph=String(b.viTri||'').split(/\s+trục\s+/i)[0].trim();t=Object.assign({},like,{id:b.taskId,congTac:b.title,name:String(b.title||'').replace(/^Nghiệm thu công tác\s*/i,'').replace(/^./,c=>c.toUpperCase())+' '+ph,code,wbs:code});S.tasks.push(t)}
     else{const pl=S.plans.find(p=>p.id===b.planId)||b._plan;if(pl)pl.taskId=t.id;b.taskId=t.id}n++});
   if(n)save();return n}
-function postLoad(){S.bbnt.forEach(b=>{if(!b.sign){if(b.imported)sgDefaultImported(b);else b.sign={st:'chua'}}});try{sbtR28Fix()}catch(e){console.error(e)}try{applySync()}catch(e){console.error(e)}try{pUndoLegacy()}catch(e){console.error(e)}try{dst1Fix()}catch(e){console.error(e)}try{blankCompFix()}catch(e){console.error(e)}try{sbtDateFix()}catch(e){console.error(e)}try{sbtNoFix()}catch(e){console.error(e)}try{compOrder()}catch(e){console.error(e)}try{delDst1()}catch(e){console.error(e)}try{restoreGrp1()}catch(e){console.error(e)}try{pHoldFix()}catch(e){console.error(e)}try{pHoldFix2()}catch(e){console.error(e)}try{signRestore1()}catch(e){console.error(e)}try{dst1Hold()}catch(e){console.error(e)}try{taskFix()}catch(e){console.error(e)}try{seqFix1()}catch(e){console.error(e)}try{bqldaTpl1()}catch(e){console.error(e)}try{bqldaTpl2()}catch(e){console.error(e)}try{bqldaTpl3()}catch(e){console.error(e)}try{lcvrDel46()}catch(e){console.error(e)}try{bqlda46()}catch(e){console.error(e)}try{tcbc46()}catch(e){console.error(e)}try{sauBtDel46()}catch(e){console.error(e)}try{sbt45()}catch(e){console.error(e)}try{okAtFix1()}catch(e){console.error(e)}try{if(BLK==='4.7'&&!S.oneSet1){S.oneSet1=1;S.oneSet=true;S.tplSetNames={A:'BQLDA',B:'Mẫu 2'};S.project.tplSet='A';save()}}catch(e){}try{if((BLK==='4.6'&&!(S.tplSetNames||{}).B)){S.tplSetNames=Object.assign({A:'Coninco'},S.tplSetNames||{},{B:'BQLDA'});save()}}catch(e){}try{bqldaPpl1()}catch(e){console.error(e)}try{swapFix1()}catch(e){console.error(e)}try{childOrder()}catch(e){console.error(e)}try{holdTick()}catch(e){console.error(e)}try{holdV3()}catch(e){console.error(e)}try{gsFix1()}catch(e){console.error(e)}try{tvFix1()}catch(e){console.error(e)}try{dshb1Tvk()}catch(e){console.error(e)}}
+function postLoad(){S.bbnt.forEach(b=>{if(!b.sign){if(b.imported)sgDefaultImported(b);else b.sign={st:'chua'}}});try{sbtR28Fix()}catch(e){console.error(e)}try{applySync()}catch(e){console.error(e)}try{pUndoLegacy()}catch(e){console.error(e)}try{dst1Fix()}catch(e){console.error(e)}try{blankCompFix()}catch(e){console.error(e)}try{sbtDateFix()}catch(e){console.error(e)}try{sbtNoFix()}catch(e){console.error(e)}try{compOrder()}catch(e){console.error(e)}try{delDst1()}catch(e){console.error(e)}try{restoreGrp1()}catch(e){console.error(e)}try{pHoldFix()}catch(e){console.error(e)}try{pHoldFix2()}catch(e){console.error(e)}try{signRestore1()}catch(e){console.error(e)}try{dst1Hold()}catch(e){console.error(e)}try{taskFix()}catch(e){console.error(e)}try{seqFix1()}catch(e){console.error(e)}try{bqldaTpl1()}catch(e){console.error(e)}try{bqldaTpl2()}catch(e){console.error(e)}try{bqldaTpl3()}catch(e){console.error(e)}try{lcvrDel46()}catch(e){console.error(e)}try{bqlda46()}catch(e){console.error(e)}try{tcbc46()}catch(e){console.error(e)}try{sauBtDel46()}catch(e){console.error(e)}try{sbt45()}catch(e){console.error(e)}try{seenFix1()}catch(e){console.error(e)}try{if(BLK==='4.7'&&!S.oneSet1){S.oneSet1=1;S.oneSet=true;S.tplSetNames={A:'BQLDA',B:'Mẫu 2'};S.project.tplSet='A';save()}}catch(e){}try{if((BLK==='4.6'&&!(S.tplSetNames||{}).B)){S.tplSetNames=Object.assign({A:'Coninco'},S.tplSetNames||{},{B:'BQLDA'});save()}}catch(e){}try{bqldaPpl1()}catch(e){console.error(e)}try{swapFix1()}catch(e){console.error(e)}try{childOrder()}catch(e){console.error(e)}try{holdTick()}catch(e){console.error(e)}try{holdV3()}catch(e){console.error(e)}try{gsFix1()}catch(e){console.error(e)}try{tvFix1()}catch(e){console.error(e)}try{dshb1Tvk()}catch(e){console.error(e)}}
 function dshb1Tvk(){/* dầm sàn hầm B1 có 2 lần đổ → 2 bộ tháo ván khuôn: 1/DSHB1/TVK (lần 1, 26/08), 2/DSHB1/TVK (lần 2, 27/10) */
   if(S.dshb1Tvk)return;const m1=S.bbnt.find(b=>/^1\/NOQ\/CEN\/KC\/4\.5\/DSHB1\/BBNT$/.test(b.no)),m2=S.bbnt.find(b=>/^2\/NOQ\/CEN\/KC\/4\.5\/DSHB1\/BBNT$/.test(b.no));if(!m1||!m2)return;S.dshb1Tvk=true;
   const all=S.bbnt.concat(S.pourHold||[]);const t2=all.find(b=>isTVK(b)&&b.tvkFor===m2.id);if(!t2||all.some(b=>isTVK(b)&&b.tvkFor===m1.id))return;
