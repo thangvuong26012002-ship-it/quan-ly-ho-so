@@ -1714,7 +1714,7 @@ function tvkOf(m){return S.bbnt.concat(S.pourHold||[]).find(b=>b!==m&&isTVK(b)&&
 function lmFix1(){/* hồ sơ đổ BT tự tạo từ nhật ký mà thiếu biên bản lấy mẫu */if(S.lmFix1)return;S.lmFix1=true;let n=0;S.bbnt.concat(S.pourHold||[]).forEach(b=>{if(!isBT(b)||!/^\d{4}-\d\d-\d\d\|/.test(String(b.fromPour||''))||(b.docs||{}).lm||!['chua','in'].includes(sg(b).st))return;b.docs=Object.assign({},b.docs,{lm:true});if(!b.lmNo)b.lmNo=String(b.no).replace(/\/BBNT$/,'/BBKT');if(!b.lmDate)b.lmDate=String(b.fromPour).slice(0,10)+'T00:00';n++});if(n)save()}
 function hasOwner(b,m,k){/* SBT/TVK đã có biên bản chính cùng số bộ (khác m) thì không gán cho lần đổ khác */return S.bbnt.some(x=>x!==m&&x!==b&&!isSBT(x)&&!isTVK(x)&&sameSet(b,x,k))}
 function tvkTpl(m){/* mẫu tháo ván khuôn: cùng mã trước, rồi cùng loại cấu kiện (VD dầm sàn) */
-  const code=pCodeOf(m),kind=pKind(m.viTri);const L=S.bbnt.filter(isTVK).sort((a,b)=>(b.start||'').localeCompare(a.start||''));
+  const code=pCodeOf(m),kind=pKind(m.viTri);const L=S.bbnt.filter(b=>isTVK(b)&&b.start).sort((a,b)=>(b.start||'').localeCompare(a.start||''));
   const withMain=b=>{const mm=S.bbnt.find(x=>isBT(x)&&pSim(x.viTri,b.viTri)>=0.99&&dDiff(b.start,x.start)>=0&&dDiff(b.start,x.start)<=40);return mm?{T:b,off:dDiff(b.start,mm.start)}:null};
   for(const f of [b=>pCodeOf(b)===code,b=>pKind(b.viTri)===kind]){for(const b of L.filter(f)){const r=withMain(b);if(r)return r}}return null}
 function pMakeTVK(m,why){if(!m||tvkOf(m))return null;const r=tvkTpl(m);if(!r)return null;const T=r.T;const tc=pCodeOf(T),code=pCodeOf(m),swap=tc!==code;
@@ -1727,7 +1727,7 @@ function pMakeTVK(m,why){if(!m||tvkOf(m))return null;const r=tvkTpl(m);if(!r)ret
   Object.assign(b,{id:uid(),taskId,viTri:m.viTri,seq:n,no:reNo(fixNo(T.no),n),pycNo:reNo(fixNo(T.pycNo),n),lmNo:'',
     pycDate:shiftISO(T.pycDate,delta),start:shiftISO(T.start,delta),end:shiftISO(T.end,delta),clDate:shiftISO(T.clDate,delta),lmDate:shiftISO(T.lmDate,delta),created:nowISO(),
     mac:'',doSut:'',klLT:'',klTT:'',r7:'',r28:'',sign:{st:'chua'},archived:false,archiveLoc:'',imported:true,fromPour:m.fromPour||('tvk:'+m.id),tvkFor:m.id,
-    history:[{t:nowISO(),who:'Nhật ký đổ BT',a:why||'Tạo hồ sơ tháo ván khuôn'}]});
+    history:[{t:nowISO(),who:'Nhật ký đổ BT',a:why||'Tạo hồ sơ tháo ván khuôn'}]});if(!b.start){/* mẫu thiếu ngày: tháo VK ngày đổ + khoảng cách mẫu */b.start=target+'T14:00';b.end=target+'T15:30';b.pycDate=addDays(target+'T00:00',-1);b.clDate=target+'T00:00';b.lmDate=b.clDate;b.startNoTime=false;b.endNoTime=false;if(!b.tLM)b.tLM='14h00 đến 15h30'}
   b.docs=Object.assign({},T.docs,{lm:false});(b.cls||[]).forEach(c=>{c.no=reNo(fixNo(c.no),n);c.checks=null});
   b.sig=Object.assign({},T.sig,{TVGS:m.sig&&m.sig.TVGS||T.sig.TVGS,NTP:m.sig&&m.sig.NTP||T.sig.NTP});
   const pl={id:uid(),taskId:b.taskId,date:b.start,zone:b.viTri,title:`${b.title} ${b.viTri}`.trim()};S.plans.push(pl);b.planId=pl.id;blankComp(b);S.bbnt.push(b);return b}
