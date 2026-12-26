@@ -1496,7 +1496,7 @@ function applyPours(Y){
     S.pourSince=maxP;S.pourV2=true;save()}
   if(!S.pourSince)S.pourSince=maxP;
   {/* lần đổ đã xóa khỏi nhật ký: bỏ các hồ sơ tự tạo của nó còn trong hàng chờ */
-    const keys=new Set(PS.map(pKey));const H=S.pourHold||[];const gone=new Set(H.map(b=>String(b.fromPour||'')).filter(k=>/^\d{4}-\d\d-\d\d\|/.test(k)&&!keys.has(k)));
+    const keys=new Set(PS.map(pKey));const H=S.pourHold||[];const mxP=PS.reduce((m,P)=>P.d>m?P.d:m,'');/* file nhật ký cũ hơn (VD sync.js lúc mở app) không được coi các lần đổ mới hơn là "đã xóa" */const gone=new Set(H.map(b=>String(b.fromPour||'')).filter(k=>/^\d{4}-\d\d-\d\d\|/.test(k)&&!keys.has(k)&&k.slice(0,10)<=mxP&&!S.bbnt.some(x=>x.fromPour===k)));
     if(gone.size){const rm=H.filter(b=>gone.has(String(b.fromPour||'')));S.pourHold=H.filter(b=>!gone.has(String(b.fromPour||'')));
       gone.forEach(k=>{if(L[k]&&!S.bbnt.some(b=>b.id===L[k]))delete L[k]});save();setTimeout(()=>toast('Nhật ký đổ BT: đã bỏ '+rm.length+' hồ sơ chờ của lần đổ đã xóa khỏi Excel ('+rm.map(b=>b.no).join(', ')+')'),900)}}
   const codeMap={};let maxD='',changed=false;const res=[];
