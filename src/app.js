@@ -1825,7 +1825,7 @@ function dNewRow(t,from){
   const last=from||S.bbnt.filter(b=>b.taskId===t.id).pop();
   const b=newBbntObj(S,t.id,null,last?last.title:(t.congTac||t.name),'');
   if(last){['mac','doSut','banVe','place'].forEach(k=>b[k]=last[k]);b.sig=Object.assign({},last.sig);b.docs.lm=last.docs.lm||b.docs.lm;
-    const n=Math.max(0,...S.bbnt.filter(x=>x.taskId===t.id).map(x=>leadNo(x.no)))+1;
+    const n=Math.max(0,...S.bbnt.concat(S.pourHold||[]).filter(x=>x.taskId===t.id).map(x=>leadNo(x.no)))+1;/* tính cả hồ sơ trong hàng chờ để không trùng số */
     const f=x=>String(x||'').replace(/^\d+/,String(n));b.seq=n;b.no=f(last.no);b.pycNo=f(last.pycNo);b.lmNo=f(last.lmNo||b.lmNo);
     const ids=last.cls.map(c=>c.tpl);if(ids.length){b.cls=mkCls(S,ids,ids.map((_,i)=>f((last.cls[i]||{}).no)))}b.docs.cl=b.cls.length>0}
   if(from){['viTri','klLT','klTT'].forEach(k=>b[k]=from[k])}
