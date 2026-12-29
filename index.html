@@ -298,6 +298,7 @@ details.pdx{margin:16px 0 6px}details.pdx>summary{cursor:pointer;list-style:none
 <script src="signs.js"></script>
 <script>const SEED=/*SEED*/null/*END*/;</script>
 <script>
+window.APP_BUILD="9535755f7b";
 /* =================== Helpers =================== */
 /* =================== Block đang làm việc (?block=4.6) =================== */
 const BLK_Q=(()=>{try{return new URLSearchParams(location.search).get('block')}catch(e){return null}})();
@@ -725,15 +726,19 @@ window.addEventListener('focus',()=>{if(typeof FS!=='undefined'&&FS.ok)fsExterna
 /* Tự cập nhật ngay: app mới (ổ D: hoặc GitHub) hoặc hoso.json đổi → nạp lại liền, không cần F5 */
 const APPW={name:decodeURIComponent(location.pathname.split('/').pop()||'Quan_Ly_Ho_So.html'),mod:null,busy:false};
 async function appVer(){if(location.protocol==='file:'){if(typeof FS==='undefined'||!FS.ok||!FS.dir)return null;try{return String((await (await FS.dir.getFileHandle(APPW.name)).getFile()).lastModified)}catch(e){return null}}
-  try{const r=await fetch(location.pathname+'?v='+Date.now(),{method:'HEAD',cache:'no-store'});return r.headers.get('etag')||r.headers.get('last-modified')||null}catch(e){return null}}
+  try{/* so mã bản dựng trong trang (không dùng etag – CDN GitHub mỗi máy chủ trả etag khác → tải lại liên tục) */const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/window\.APP_BUILD="([0-9a-f]+)"/);return m?m[1]:null}catch(e){return null}}
 async function appWatch(){if(APPW.busy||document.hidden)return;APPW.busy=true;
-  try{const m=await appVer();if(m&&APPW.mod==null)APPW.mod=m;
-    else if(m&&m!==APPW.mod){const ae=document.activeElement;const typing=ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable);
-      if(!typing){try{if(typeof FS!=='undefined'&&FS.ok)await fsSaveNow()}catch(e){}toast('Có bản app mới – đang tải lại…');setTimeout(()=>location.reload(),600);return}}
+  try{const m=await appVer();if(m&&APPW.mod==null)APPW.mod=(location.protocol==='file:'?m:(window.APP_BUILD||m));
+    if(m&&APPW.mod!=null&&m!==APPW.mod&&!APPW.pending){/* có bản mới: không tải lại ngay (chớp màn hình) – tải lại lúc anh chuyển sang cửa sổ khác hoặc để yên 2 phút */APPW.pending=true;try{if(typeof FS!=='undefined'&&FS.ok)await fsSaveNow()}catch(e){}appUpdChip()}
     if(typeof FS!=='undefined'&&FS.ok&&FS.dir){let sm=null;try{sm=(await (await FS.dir.getFileHandle(SYNC_FILE)).getFile()).lastModified}catch(e){}
-      if(sm&&APPW.sync==null)APPW.sync=sm;else if(sm&&sm!==APPW.sync){const ae=document.activeElement;if(!(ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable))){try{await fsSaveNow()}catch(e){}toast('Excel vừa được cập nhật – đang nạp lại…');setTimeout(()=>location.reload(),600);return}}}
+      if(sm&&APPW.sync==null)APPW.sync=sm;else if(sm&&sm!==APPW.sync){const ae=document.activeElement;if(!(ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable))){try{await fsSaveNow()}catch(e){}APPW.sync=sm;try{const txt=await (await (await FS.dir.getFileHandle(SYNC_FILE)).getFile()).text();(new Function(txt))();applySync();render();toast('Đã nạp dữ liệu Excel mới')}catch(e){console.error(e)}}}}
     if(typeof FS!=='undefined'&&FS.ok){await fsExternal();await fsInbox()}}catch(e){console.error(e)}finally{APPW.busy=false}}
 setInterval(appWatch,5000);
+function appUpdChip(){if(document.getElementById('appUpd'))return;const d=document.createElement('div');d.id='appUpd';d.innerHTML='Có bản app mới · <b style="cursor:pointer;text-decoration:underline">Tải lại</b>';d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1e3a8a;color:#fff;padding:7px 12px;border-radius:10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.2)';d.onclick=()=>appReloadNow();document.body.appendChild(d)}
+async function appReloadNow(){try{if(typeof FS!=='undefined'&&FS.ok)await fsSaveNow()}catch(e){}location.reload()}
+let APPIDLE=Date.now();['pointerdown','keydown','wheel'].forEach(ev=>document.addEventListener(ev,()=>{APPIDLE=Date.now()},{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&APPW.pending)appReloadNow()});
+setInterval(()=>{if(APPW.pending&&Date.now()-APPIDLE>120000){const ae=document.activeElement;if(!(ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable))&&!document.querySelector('.modal-bg,.modal'))appReloadNow()}},10000);
 /* Excel trên ổ Z: đã liên kết → kiểm tra mỗi 15 giây, file đổi là nạp ngay (không cần F5) */
 setInterval(()=>{if(!document.hidden)xaRun(false).catch(()=>{})},15000);
 document.addEventListener('pointerdown',async function xaAsk(){/* trình duyệt chỉ cho xin lại quyền đọc ổ Z: khi người dùng bấm */
