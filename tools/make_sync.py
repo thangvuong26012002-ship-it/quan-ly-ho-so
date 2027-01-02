@@ -65,7 +65,7 @@ if pour_src:
                 if not r[3] or not dd(r[1]): continue
                 pours.append({'row': i, 'stt': tx(r[0]), 'd': dd(r[1]), 'd2': dd(r[2]), 'desc': ' '.join(str(r[3]).split()), 'blk': tx(r[4]), 'tang': tx(r[5]),
                               'mac': tx(r[6]), 'klLT': tx(r[7]), 'klTT': tx(r[8]), 'ntp': tx(r[9]), 'tvgs': tx(r[10]), 'gs': tx(r[11]), 'mau': tx(r[12]),
-                              'tBD': tx(r[13]), 'tKT': tx(r[14]), 'ncc': tx(r[15]), 'pp': tx(r[16]), 'doSut': tx(r[17]), 'r7': dd(r[18]), 'r28': dd(r[27])})
+                              'tBD': tx(r[13]), 'tKT': tx(r[14]), 'ncc': tx(r[15]), 'pp': tx(r[16]), 'doSut': tx(r[17]), 'r7': dd(r[18]), 'r28': dd(r[27]), 'nen7': tx(r[20]), 'kq7': tx(r[21]), 'note': tx(r[23]), 'nen28': tx(r[29]), 'kq28': tx(r[30])})
             print(f'POUR: {len(pours)} lan do BT tu sheet {ps.title}')
     except Exception as e:
         print('CANH BAO: khong doc duoc file nhat ky do BT:', e)
